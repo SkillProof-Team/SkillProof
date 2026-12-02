@@ -1,0 +1,78 @@
+{
+  "id": "b5aae9a0-6756-464b-988c-53589521bb38",
+  "roleId": "backend",
+  "roleName": "后端开发",
+  "createdAt": "2026-12-02T08:11:24.731453Z",
+  "submittedAt": "2026-12-02T08:11:24.816462Z",
+  "modelVersion": "alpha-difficulty-1-2-5-v1",
+  "score": 87.5,
+  "correctCount": 15,
+  "questionCount": 18,
+  "dimensions": [
+    {
+      "id": "programming",
+      "name": "程序设计",
+      "score": 66.67,
+      "correct": 2,
+      "total": 3
+    },
+    {
+      "id": "algorithms",
+      "name": "算法基础",
+      "score": 66.67,
+      "correct": 2,
+      "total": 3
+    },
+    {
+      "id": "database",
+      "name": "数据库",
+      "score": 66.67,
+      "correct": 2,
+      "total": 3
+    },
+    {
+      "id": "network",
+      "name": "计算机网络",
+      "score": 100.0,
+      "correct": 3,
+      "total": 3
+    },
+    {
+      "id": "os",
+      "name": "操作系统",
+      "score": 100.0,
+      "correct": 3,
+      "total": 3
+    },
+    {
+      "id": "software",
+      "name": "软件工程",
+      "score": 100.0,
+      "correct": 3,
+      "total": 3
+    }
+  ],
+  "weakDimensions": [
+    {
+      "id": "programming",
+      "name": "程序设计",
+      "score": 66.67,
+      "correct": 2,
+      "total": 3
+    },
+    {
+      "id": "algorithms",
+      "name": "算法基础",
+      "score": 66.67,
+      "correct": 2,
+      "total": 3
+    },
+    {
+      "id": "database",
+      "name": "数据库",
+      "score": 66.67,
+      "correct": 2,
+      "total": 3
+    }
+  ]
+}
