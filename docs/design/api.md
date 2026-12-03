@@ -1,30 +1,34 @@
-# Alpha最小API契约
+# SkillProof v2.0 API 契约
 
-关联任务：T01/Issue #3。状态：初稿，待前后端Review。
+关联任务：Issue #80（沿用 T01/Issue #3 的契约）。核对日期：2026-12-03。
+
+实现基线：标签 `v2.0`，提交 `fe0905aab4484a2a950f533a1d686d9709156726`。本次工作分支基于 `25b8a85`，其 `backend/app` 与该标签一致。状态：代码与已有测试核对稿，待王绥源确认示例可用于设计成功、错误用例，待成员 Review。
+
+这里的 v2.0 是交付版本，不新增 `/api/v2` 前缀，也不修改现有 `modelVersion`、蓝图版本或 OpenAPI 中仍为 `0.1.0-alpha` 的应用元数据。
 
 ## 1. 范围与使用方式
 
-本次契约覆盖注册登录、当前用户与退出、岗位和能力树查询、测评创建与获取、答案保存与提交、结果查询、历史测评与复测及学习建议。后台管理、改密和找回密码不在本次范围。
+本契约覆盖认证、四岗位目录、测评与报告、历史复测、学习建议、错题本、错题重练及同岗位群体对比，并记录已实现的群体基线管理接口。其他后台管理、改密和找回密码不在本次范围。
 
-本文定义 Alpha 调用方依赖的路径、认证方式和最小字段；接口可返回契约允许的额外字段。示例中的账号、标识和分数仅用于说明，不是真实用户或测试记录。
+本文定义 v2.0 调用方依赖的路径、认证方式和最小字段；接口可返回契约允许的额外字段。示例中的账号、标识和分数仅用于说明，不是真实用户或测试记录。
 
 已实现健康检查、认证、岗位查询、T06 测评创建、获取、答案保存与提交，以及 T07 评分与结果读取。第 5 节和第 6 节的测评路由均已注册。
 
-T04 岗位接口按 T03 能力树提供开放状态：仅 `backend` 的 `enabled` 为 true，其他三个岗位为 false。测评创建使用相同的开放状态。
+当前 `backend`（后端开发）、`frontend`（前端开发）、`algorithm`（算法方向）、`qa`（测试开发）均开放。调用方仍以目录返回的 `enabled` 为准，测评创建使用相同配置。
 
 ## 2. 通用约定与认证
 
--接口统一以 `/api` 开头；有请求体时使用 `Content-Type: application/json`。
--注册和登录成功后，服务器创建会话，通过 `Set-Cookie` 设置HttpOnly、SameSite=Strict Cookie。HTTPS生产环境启用Secure；本地开发使用同源 `http://localhost:8000`，与服务端允许的Origin保持一致。
--会话凭据由浏览器保存，不放入localStorage，也不通过JSON返回。前端请求使用 `credentials: 'include'`。
--注册、登录、当前用户响应中的 `csrfToken` 保存在前端内存；已认证的POST/PUT等写请求须携带 `X-CSRF-Token`。注册和登录不需要已有CSRF Token，但仍接受服务端Origin检查。
--页面刷新后调用 `GET /api/auth/me`，恢复用户信息和CSRF Token。未登录或会话过期返回401，前端清除登录状态并引导登录。
--会话自签发起固定有效期为24小时，当前实现不会因普通请求自动续期。
--退出删除当前服务端会话并清除Cookie；前端同时清除用户信息和CSRF Token。其他设备的独立会话不因此注销。会话已过期时退出可能返回401，前端仍清除本地状态。
--邮箱作为登录标识，去除首尾空白并转小写；邮箱未经验证，没有SMTP或邮件验证服务。
--用户和测评ID为不透明UUID字符串。岗位ID为 `backend`、`frontend`、`algorithm`、`qa`，开放情况以 `enabled` 为准。报告ID与对应测评ID相同。
--时间采用UTC ISO 8601字符串；测评状态为 `in_progress` 或 `submitted`。
--私有测评与报告只能由所属用户访问；返回题目使用字段白名单，进行中不得返回正确答案、解析或其他内部字段。`answers` 仅表示用户自己的已保存选择。
+- 接口统一以 `/api` 开头；有请求体时使用 `Content-Type: application/json`。
+- 注册和登录成功后，服务器创建会话，通过 `Set-Cookie` 设置HttpOnly、SameSite=Strict Cookie。HTTPS生产环境启用Secure；本地 HTTP 不启用 Secure；Vite 页面通常为 `http://localhost:5173`，后端允许的 Origin 应匹配浏览器页面地址，见第 10 节。
+- 会话凭据由浏览器保存，不放入localStorage，也不通过JSON返回。前端请求使用 `credentials: 'include'`。
+- 注册、登录、当前用户响应中的 `csrfToken` 保存在前端内存；已认证的 `POST/PUT/PATCH/DELETE` 写请求须携带 `X-CSRF-Token`。注册和登录不需要已有CSRF Token，但仍接受服务端Origin检查。
+- 页面刷新后调用 `GET /api/auth/me`，恢复用户信息和CSRF Token。未登录或会话过期返回 401。首次访客会话探测的 401 不应强制将注册页跳转为登录页；访问受保护功能或已登录会话失效时再按页面流程引导登录。
+- 会话自签发起固定有效期为24小时，当前实现不会因普通请求自动续期。
+- 退出删除当前服务端会话并清除Cookie；前端同时清除用户信息和CSRF Token。其他设备的独立会话不因此注销。会话已过期时退出可能返回401，前端仍清除本地状态。
+- 邮箱作为登录标识，去除首尾空白并转小写；邮箱未经验证，没有SMTP或邮件验证服务。
+- 用户和测评ID为不透明UUID字符串。岗位ID为 `backend`、`frontend`、`algorithm`、`qa`，开放情况以 `enabled` 为准。报告ID与对应测评ID相同。
+- 时间采用UTC ISO 8601字符串；测评状态为 `in_progress` 或 `submitted`。
+- 私有测评与报告只能由所属用户访问；返回题目使用字段白名单，进行中不得返回正确答案、解析或其他内部字段。`answers` 仅表示用户自己的已保存选择。
 
 ## 3. 注册、登录、当前用户与退出
 
@@ -75,7 +79,7 @@ T04 岗位接口按 T03 能力树提供开放状态：仅 `backend` 的 `enabled
 
 无需登录，无请求体。成功返回200。`roles` 支持岗位卡片展示与选择，`topics` 支持按维度展示知识点，`dimensions` 提供六维名称和说明。
 
-下面仅展示一个岗位。目录提供六维 `weights`（整数百分比，总和为 100）。`topics` 延用按维度分组的知识点名称。前端开发、算法方向和测试开发另提供按维度分组的 `topicIds`，对应共享的 `ability-tree.json`。后端开发沿用全题库抽题，`topicIds` 为 `null`。未开放岗位的 `topics` 为 `{}`，且不能创建测评。
+下面仅展示后端岗位，且知识点名称数组为节选，不表示完整当前目录。目录提供六维 `weights`（整数百分比，总和为 100）。`topics` 延用按维度分组的知识点名称。前端开发、算法方向和测试开发另提供按维度分组的 `topicIds`，对应共享的 `ability-tree.json`。后端开发沿用全题库抽题，`topicIds` 为 `null`。未开放岗位的 `topics` 为 `{}`，且不能创建测评。
 
 ```json
 {
@@ -222,7 +226,7 @@ T04 岗位接口按 T03 能力树提供开放状态：仅 `backend` 的 `enabled
 
 ### GET /api/attempts/history
 
-仅返回当前用户的测评，包含进行中及已提交记录。支持可选参数 `roleId` 和 `status`（`in_progress` 或 `submitted`）。按 `createdAt` 降序排列，同一创建时间按 `id` 降序排列。Alpha 阶段一次返回所有匹配记录。
+仅返回当前用户的测评，包含进行中及已提交记录。支持可选参数 `roleId` 和 `status`（`in_progress` 或 `submitted`）。按 `createdAt` 降序排列，同一创建时间按 `id` 降序排列。当前实现一次返回所有匹配记录，不提供分页参数。
 
 - 返回 `200` 和 `{"items":[...]}`，无匹配记录时 `items` 为空数组，未登录返回 `401`，状态参数无效时返回 `422`。
 - 每条记录包含 `id`、`roleId`、`roleName`、`status`、`createdAt`、`submittedAt`、`reportId`、`score`、`dimensions`、`modelVersion`、`questionBankVersion`、`blueprintVersion` 和 `reusedQuestionCount`。
@@ -261,7 +265,7 @@ T04 岗位接口按 T03 能力树提供开放状态：仅 `backend` 的 `enabled
 
 冲突不会改动答案或版本。客户端应重新 GET 最新状态与版本，保留当前本地选择后重试；不能把冲突、超时或取消当成保存成功。保存响应丢失后，只有 GET 返回的版本已前进且答案与本地一致，才可确认该选择已保存；否则保留未确认提示并使用最新版本重新保存。前端不自动循环重试，用户可手动重试。已提交状态的 409 仍使用原字符串错误，GET 确认 submitted 后进入报告。
 
-PR #25 同步调整现有前端和验收调用方；旧调用方缺少 `expectedVersion` 返回 422，不能默认使用当前版本，否则会重新允许过期覆盖。数据库通过新增 `002_answers_version.sql` 为已有记录补初值 0，保留原答案与报告。该契约调整随本 PR 一并交由相关前后端成员 Review，不代表已获得协商批准。
+调用方缺少 `expectedVersion` 返回 422。旧记录由迁移补初值 0，保留原答案与报告；调用方必须先读取版本，不能自行推测当前版本。
 
 ## 6. 提交与结果查询
 
@@ -348,9 +352,12 @@ PR #25 同步调整现有前端和验收调用方；旧调用方缺少 `expected
 | --- | --- |
 | 401 | 未登录、会话过期或登录凭据错误 |
 | 403 | 无权限、CSRF校验失败或跨站请求被拒绝 |
-| 404 | 测评不存在或不属于当前用户，避免暴露他人对象是否存在 |
-| 409 | 重复邮箱、答案版本冲突或当前状态不允许该操作 |
-| 422 | 输入字段或答案无效 |
+| 404 | 岗位不存在，或私有测评、报告、错题不存在或不属于当前用户 |
+| 409 | 重复邮箱、答案版本冲突、重练 requestId 冲突或当前状态不允许操作 |
+| 422 | 输入字段、筛选值、答案或群体配置无效 |
+| 429 | 注册或登录过于频繁，响应含 Retry-After |
+| 500 | 保存的报告无法解析等服务端异常 |
+| 503 | 数据服务不可用、题库或可用配额异常 |
 
 ```json
 {"detail":"请先登录"}
@@ -366,49 +373,281 @@ PR #25 同步调整现有前端和验收调用方；旧调用方缺少 `expected
 
 不在错误信息中回显密码或其他敏感输入。本表不是完整错误清单，前端对其他非成功响应仍需提供通用失败提示。
 
-## 8. 后续细化与协作
+## 8. 契约维护与确认时点
 
-抽题策略、评分实现、综合分和薄弱项排序，以及并发、重复请求等完整边界处理，由对应业务任务细化，不作为T01必须全部确定的条件。本文提到的现有行为用于启动协作，不冻结未来实现。
+| 时点 | 责任与交付 |
+| --- | --- |
+| 阶段开始、开发与 QA 开工前 | 冯皙丹整理新增或变化的接口、示例、状态码和受影响调用方；开发与 QA 在 Issue/PR 中确认同一版契约及提交号，再据此并行实现和编写单元测试 |
+| 阶段开发中 | 接口实现者主动告知字段、路径、鉴权或行为变化及兼容影响；冯皙丹集中更新本文件和示例，相关开发与 QA 同步代码和测试。对应功能 PR 关联文档变更；采用独立文档 PR 时互相链接并协调合并，不留下无记录的差异 |
+| 阶段结束 | 冯皙丹按实际合入提交或发布标签，逐项核对路由、字段、测试与示例；开发与 QA 复核，记录完成项和待解决差异 |
 
-基础业务负责人负责账户、岗位查询和数据库基础；测评负责人负责测评创建、答案处理、评分与结果接口。共同维护涉及双方的标识、状态和数据结构。
+本轮由王绥源核对第 11.5 节的成功及错误示例，确认能否据此设计两条用例。确认意见、所核对提交和必要修订保存在 #80 的 PR 中；在收到意见前不标记为已确认。其他成员完成 Review 后合并。本契约可随协商演进，不因正常变更反复重开已完成的 T01。
 
-开发中需要调整字段或行为时，由相关前后端成员协商，在对应功能PR中同步更新实现、示例和本文件，并说明受影响调用方及必要的兼容处理。初版通过Review后，正常调整不反复重开T01。
+## 9. 题库内容与快照
 
+核对基线的 `backend/app/content/manifest.json` 为题库 `0.1.6`，共 548 道题，包括原有 42 道和 #64 新增的 506 道，均为 published。具体数量与状态以后续版本清单和内容文件为准，不作为接口中固定数组长度。
 
-## 9. 题库内容交付
+当前蓝图仍为六维各 2 easy + 1 medium；hard 题可以存在于题库，但不进入当前蓝图。进行中测评返回公开字段，不返回正确答案、解析、来源和审核元数据。已提交错题的详情可以向本人展示对应快照的答案、解析和来源，用于复习；这与进行中测评的保密边界不同。
 
-Issue #5 第一版题库位于 `backend/app/content/questions.json`，共 42 题，六维各 7 题；配套能力树与版本清单保存在同目录。参见 [能力树](ability-tree.md)、[题库数据与接入约定](question-bank-contract.md) 和 [人工复核记录](../testing/question-bank-review.md)。
+参见 [能力树](ability-tree.md)、[题库数据与接入约定](question-bank-contract.md)、[错题本说明](wrongbook.md)。历史报告读取保存的结果，重练不会改写原报告。
 
-首批题库初始标注为 30 道 easy、12 道 medium、0 道 hard，难度分布满足第 5 节的抽题蓝图。题目目前仍为 draft，发布后才可用于正式抽题。进行中的测评按公开字段白名单返回题目，正确答案、解析、来源和审核元数据保留在服务端。
+## 10. 本地接入
 
-## T04 本地接入说明
+浏览器使用 `http://localhost:5173`，Vite 将 `/api` 代理到 `http://127.0.0.1:8000`（`changeOrigin: false`）。浏览器页面地址保持一致，后端 `SKILLPROOF_ORIGIN` 配置为该页面地址；代理目标的 127.0.0.1 不代表浏览器 Origin。保留 Host、Origin、CSRF 校验，生产 HTTPS 启用 Secure Cookie。
 
-Vite 通过 `/api` 代理转发到 `http://localhost:8000` 时，后端允许的 Origin 必须是浏览器页面地址，例如 `http://localhost:5173`。代理由前端配置，不重写或放宽服务端的来源校验。浏览器统一使用 localhost，不混用 127.0.0.1。
-
-在已激活的 se-skillproof 环境、仓库根目录安装测试依赖：
-
-```bash
-python -m pip install -r backend/requirements-test.txt
-python -B -m unittest discover -s backend/tests -p 'test_*.py' -v
-```
-
-然后从 backend 启动（配置通过进程环境读取，不自动加载 .env）：
+在已安装依赖的 Python 环境中，从仓库根目录启动：
 
 ```bash
+export SKILLPROOF_ENV=development
 export SKILLPROOF_ORIGIN=http://localhost:5173
 export SKILLPROOF_COOKIE_SECURE=0
-python -m uvicorn app.main:app --host localhost --port 8000
+python -m uvicorn app.main:app --app-dir backend --host 127.0.0.1 --port 8000
 ```
 
-如果直接从 localhost:8000 同源访问，将 Origin 配为该地址；端口改变时同步配置。保留 Host、Origin 和 CSRF 校验；生产 HTTPS 必须启用 Secure Cookie。认证响应可能包含安全的额外用户字段，前端仅依赖上述最小字段。
+该命令读取进程环境，不自动加载 `.env`。另一个终端进入 `frontend` 执行 `npm run dev`。如使用后端同源页面或更换端口，同步调整允许的 Origin。`GET /api/health` 无需登录，返回 `200` 与 `{"Status":"ok"}`。
 
-## 错题本与重练（#66）
+## 11. 错题本与重练
 
-已实现错题自动收集、个人错题查询、独立重练和手动掌握状态：
+本节全部接口需要有效会话 Cookie；PATCH、POST 还需 `X-CSRF-Token`。无会话返回 401，CSRF 或来源校验失败返回 403。列表和详情仅涉及当前用户；他人的错题与不存在的错题都返回 404。请求体拒绝未声明字段。
 
-- `GET /api/wrong-questions`：岗位、维度、知识点、状态筛选与分页。
-- `GET /api/wrong-questions/{id}`：原测评答案、题目快照、解析和重练记录。
-- `POST /api/wrong-questions/{id}/practice`：提交本轮重练，按请求编号防止重复计次。
-- `PATCH /api/wrong-questions/{id}`：标记已掌握或移回待复习。
+只有成功提交测评才收集错题；以测评中的题目快照保存。同一原题在不同测评中答错可以产生不同错题记录。旧版本已提交记录不会仅因迁移自动补录错题。
 
-只有成功提交的测评才会收集错题；重练不修改原测评答案、分数和报告。全部数据按用户隔离，修改操作沿用现有 CSRF 校验。字段、来源快照与历史数据范围见 [错题本接口说明](wrongbook.md)。
+### 11.1 GET /api/wrong-questions
+
+无请求体。查询参数：
+
+| 参数 | 约定 |
+| --- | --- |
+| roleId | 可选岗位 ID，最长 64 字符；未知值返回空匹配，不是 404 |
+| dimension | 可选六维 ID，最长 64 字符；未知维度返回 422 |
+| topicId | 可选知识点 ID，最长 128 字符；无匹配返回空列表 |
+| status | review（默认）、mastered、all |
+| limit | 整数，默认 20，范围 1–100 |
+| offset | 整数，默认 0，最小 0 |
+
+成功 200：`items` 为错题摘要数组；`total` 为筛选后总数，`limit`、`offset` 为当前分页；`counts` 包含 all/review/mastered 三个数量，统计当前用户全部错题，不受本次筛选影响。`filters` 是该用户全部错题的岗位、维度和知识点组合，每项含 `roleId`、`roleName`、`dimension`、`dimensionName`、`topicId`、`topic`。
+
+摘要字段：`id`（错题记录 ID）、`attemptId`、`roleId`、`roleName`、`questionId`（原题 ID）、`dimension`、`dimensionName`、`topicId`、`topic`、`stem`、`type`、`questionVersion`、`collectedAt`、`mastered`、`masteryUpdatedAt`、`practiceCount`、`lastPractice`。未标记掌握时 `masteryUpdatedAt` 可为 null；无重练时 `lastPractice` 为 null，否则含 `isCorrect`、`createdAt`。
+
+按 collectedAt 降序、id 降序排列。无匹配或 offset 超出范围时 items 为空；参数非法返回 422。无任何错题的响应示例：
+
+```json
+{"items":[],"total":0,"limit":20,"offset":0,"counts":{"all":0,"review":0,"mastered":0},"filters":[]}
+```
+
+### 11.2 GET /api/wrong-questions/{question_id}
+
+路径参数虽然名为 question_id，实际使用列表中的错题记录 `id`，不能传原题 `questionId`。无请求体。成功 200 返回错题详情：摘要全部字段，加 `question`、`originalAnswer`、`practices`。
+
+- question：保存的题目快照，含 id、dimension、topicId、topic、type、difficulty、stem、options、correct、explanation、sources、version；options 项为 id/text，sources 项为 title/url。
+- originalAnswer：原测评中用户选择的选项 ID 数组。
+- practices：按 createdAt、id 降序的重练记录数组；每项含 id、selected、isCorrect、createdAt，当前没有分页参数。
+
+不存在或不属于本人返回 404：`{"detail":"错题不存在"}`。
+
+### 11.3 PATCH /api/wrong-questions/{question_id}
+
+必要请求：`{"mastered":true}` 或 `{"mastered":false}`。必须是 JSON 布尔值，字符串 `"true"` 无效。成功 200 返回完整错题详情。重复设置同一状态不更新时间；实际状态变化时更新 masteryUpdatedAt。非法输入返回 422，不存在或不属于本人返回 404。
+
+### 11.4 POST /api/wrong-questions/{question_id}/practice
+
+必要请求字段：
+
+| 字段 | 约定 |
+| --- | --- |
+| requestId | UUID v4 字符串；每轮新练习生成新值，网络重试沿用原值 |
+| selected | 1–4 个互不重复的 A/B/C/D；必须属于快照选项，单选只能有一个 |
+
+成功 200：`{"result": Practice, "item": WrongDetail}`。Practice 含 `id`、`selected`（排序后）、`isCorrect`、`createdAt`；WrongDetail 为第 11.2 节完整详情。
+
+按错题快照判分，单选和多选都要求选项集合完全一致，多选漏选、错选不得分；答案合法但答错仍返回 200 和 isCorrect=false。不会修改原测评、报告或自动设置 mastered。
+
+同一用户、同一错题、相同 requestId 和相同选项集合重试时，复用原 result，不增加次数；item 返回最新详情，不能假设整个响应永久相同。同一编号改为另一组合法选项返回 409。非法 UUID、空数组、重复选项、单选多选或不存在的选项返回 422；不存在或不属于本人返回 404。输入校验可能先于重试冲突检查。
+
+### 11.5 代表性请求与响应：供开发和 QA 确认
+
+前提：已登录且持有有效 CSRF Token；本人有下例错题记录，快照为多选，正确集合为 A/C，原答案为 A；尚无重练记录且未标记掌握。以下 ID、题干和时间为构造示例，并非线上数据。
+
+```http
+POST /api/wrong-questions/33333333-3333-4333-8333-333333333333/practice
+Content-Type: application/json
+Cookie: skillproof_session=<有效会话>
+X-CSRF-Token: <当前会话的csrfToken>
+
+{"requestId":"44444444-4444-4444-8444-444444444444","selected":["C","A"]}
+```
+
+成功 200（完整响应示例）：
+
+```json
+{
+  "result": {
+    "id": "55555555-5555-4555-8555-555555555555",
+    "selected": [
+      "A",
+      "C"
+    ],
+    "isCorrect": true,
+    "createdAt": "2026-12-03T02:00:00Z"
+  },
+  "item": {
+    "id": "33333333-3333-4333-8333-333333333333",
+    "attemptId": "22222222-2222-4222-8222-222222222222",
+    "roleId": "backend",
+    "roleName": "后端开发",
+    "questionId": "example-multiple-01",
+    "dimension": "database",
+    "dimensionName": "数据库",
+    "topicId": "database.sql-filter",
+    "topic": "SQL 查询与过滤",
+    "stem": "哪些查询会筛选出满足条件的记录？",
+    "type": "multiple",
+    "questionVersion": 1,
+    "collectedAt": "2026-12-03T01:00:00Z",
+    "mastered": false,
+    "masteryUpdatedAt": null,
+    "practiceCount": 1,
+    "lastPractice": {
+      "isCorrect": true,
+      "createdAt": "2026-12-03T02:00:00Z"
+    },
+    "question": {
+      "id": "example-multiple-01",
+      "dimension": "database",
+      "topicId": "database.sql-filter",
+      "topic": "SQL 查询与过滤",
+      "type": "multiple",
+      "difficulty": "medium",
+      "stem": "哪些查询会筛选出满足条件的记录？",
+      "options": [
+        {
+          "id": "A",
+          "text": "SELECT * FROM users WHERE active = 1"
+        },
+        {
+          "id": "B",
+          "text": "SELECT * FROM users"
+        },
+        {
+          "id": "C",
+          "text": "SELECT * FROM users WHERE age >= 18"
+        },
+        {
+          "id": "D",
+          "text": "SELECT COUNT(*) FROM users"
+        }
+      ],
+      "correct": [
+        "A",
+        "C"
+      ],
+      "explanation": "A 和 C 使用 WHERE 条件筛选记录。",
+      "sources": [
+        {
+          "title": "SQL 示例说明",
+          "url": "https://example.com/sql"
+        }
+      ],
+      "version": 1
+    },
+    "originalAnswer": [
+      "A"
+    ],
+    "practices": [
+      {
+        "id": "55555555-5555-4555-8555-555555555555",
+        "selected": [
+          "A",
+          "C"
+        ],
+        "isCorrect": true,
+        "createdAt": "2026-12-03T02:00:00Z"
+      }
+    ]
+  }
+}
+```
+
+在上述请求已成功之后，使用同一会话、同一路径、同一 requestId，改为另一组合法选项：
+
+```json
+{"requestId":"44444444-4444-4444-8444-444444444444","selected":["B"]}
+```
+
+返回 409：
+
+```json
+{"detail":"本次练习已提交，请开始新一轮重练"}
+```
+
+QA 可据此设计成功用例（200、isCorrect=true、次数为 1、mastered=false）和冲突用例（409、次数仍为 1、原报告不变）。重试 A/C 仍成功且不重复计次。对应已有测试为 `WrongbookTests.test_practice_exact_sets_idempotency_and_no_report_changes`。王绥源的可用性确认待记录于 PR，不能以已有测试代替其 Review。
+
+## 12. 同岗位群体对比
+
+### 12.1 GET /api/roles/{role_id}/population
+
+需要登录，无请求体、不要求 CSRF。role_id 为四岗位标识之一。成功 200；未登录 401、未知岗位 404、数据库不可用 503。
+
+返回字段：
+
+| 字段 | 含义 |
+| --- | --- |
+| roleId | 查询岗位 |
+| sampleCount | 参与汇总的用户数，不是测评次数；不含预设权重 |
+| vector | 六维 ID 到 0–100 数值的映射，供与个人六维图叠加 |
+| preset | 六维预设参考值；未配置时均为 50 |
+| weight | 预设参考值的权重，未配置时为 0，不是真实样本人数 |
+| source | preset：无有效样本；samples：有样本且 weight=0；weighted：有样本且 weight>0 |
+| updatedAt | 本次汇总刷新的 UTC 时间，不是最后一次测评时间 |
+
+每次查询会刷新汇总。仅按同岗位筛选已提交测评，以 submittedAt、createdAt、id 降序选择每个用户最近一份有效报告；最新报告无效时可使用更早有效报告。有效报告要求 id、roleId 匹配、六维完整且分数有限并处于 0–100。复测不重复增加用户数，当前用户也可计入。响应不返回参与者身份、个人答案或报告明细。
+
+有 n 个有效用户时，每维 `vector[d] = (weight * preset[d] + 用户该维得分之和) / (weight + n)`；无样本时直接返回 preset，包括 weight=0 的情况。当前没有最小样本量门槛，也没有按题库、蓝图或评分模型版本进一步分组。接口不承诺固定两位小数。预设值与小样本汇总仅供知识自查参考，不代表就业能力标准。
+
+示例：无样本且未配置基线，返回 200：
+
+```json
+{
+  "roleId":"frontend",
+  "sampleCount":0,
+  "vector":{"programming":50,"algorithms":50,"database":50,"network":50,"os":50,"software":50},
+  "preset":{"programming":50,"algorithms":50,"database":50,"network":50,"os":50,"software":50},
+  "weight":0,
+  "source":"preset",
+  "updatedAt":"2026-12-03T02:00:00Z"
+}
+```
+
+同岗位两次个人历史结果对比仍使用第 5 节的历史与报告接口，由前端组合；本接口提供群体参考，不替代个人历史对比。
+
+### 12.2 PUT /api/admin/roles/{role_id}/population
+
+需要有效会话、当前用户角色为 admin，以及 X-CSRF-Token。注册接口不会创建管理员，本契约不提供自助提权接口。
+
+必要输入：preset 恰好包含六个固定维度，每维有限数值 0–100；weight 为有限数值 0–1000000。拒绝额外字段。这是完整配置替换，不是局部 PATCH；当前未实现版本号或 If-Match 并发前置条件，不承诺 428。
+
+```json
+{
+  "preset":{"programming":80,"algorithms":80,"database":80,"network":80,"os":80,"software":80},
+  "weight":2
+}
+```
+
+成功 200，返回第 12.1 节同一响应结构，立即按新配置刷新。如果当前只有一个有效用户且六维均为 20，则 sampleCount=1、weight=2、source=weighted、vector 六维均为 60。无样本时仍返回 preset。
+
+常见错误：401 未登录；403 非管理员或 CSRF/来源校验失败；404 岗位不存在；422 维度缺失、多余维度、分数/权重越界或请求字段无效；503 数据服务不可用。对应已有测试见 `test_population.py`。
+
+## 13. 本轮变更摘要与核对记录
+
+- 将 T01 初稿说明校准为 v2.0 核对稿，修正四岗位开放状态、已发布题库及本地代理说明；保留仍适用的认证、测评、报告契约和版本标识。
+- 补齐错题查询、掌握状态、重练的主要字段、鉴权、常见状态码及成功/冲突示例。
+- 补齐群体查询、管理员预设配置、每用户最新有效报告的统计口径及无样本行为。
+- 明确阶段前确认、阶段中实现者告知并集中更新、阶段末复核的维护责任。
+- 本轮主要核对来源：`api_catalog.py`、`catalog.py`、`wrongbook.py`、`population.py`、`security.py`、`request_guard.py`、`main.py`；对应 `test_auth_catalog.py`、`test_wrongbook.py`、`test_population.py`。
+- 2026-12-03 实际验证：Python 3.13.9，认证与目录、错题本、群体对比三个测试模块共 25 项通过；21 个 JSON 示例解析通过，相对文档链接存在，`git diff --check` 通过。本轮仅修改文档，未运行完整前后端回归。
+
+```bash
+PYTHONPATH=backend:backend/tests PYTHONDONTWRITEBYTECODE=1 python -m unittest test_auth_catalog test_wrongbook test_population -v
+```
+
+- 王绥源对代表性用例的确认及另一名成员的 Review 尚待完成；在 PR 中补充对应确认记录。
