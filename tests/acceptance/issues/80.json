@@ -1,0 +1,11 @@
+{
+  "required_tests": [
+    "test_auth_catalog.AuthCatalogTests.test_catalog_matches_t03_and_does_not_expose_questions",
+    "test_wrongbook.WrongbookTests.test_practice_exact_sets_idempotency_and_no_report_changes",
+    "test_wrongbook.WrongbookTests.test_user_isolation_for_list_detail_practice_mastery",
+    "test_wrongbook.WrongbookTests.test_filters_pagination_and_query_validation",
+    "test_population.PopulationTests.test_weighted_math_retake_changes_deletion_and_role_isolation",
+    "test_population.PopulationTests.test_auth_validation_and_sample_only_mean",
+    "test_population.PopulationTests.test_second_user_counts_once_and_mean_is_per_user"
+  ]
+}
