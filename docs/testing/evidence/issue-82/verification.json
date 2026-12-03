@@ -1,0 +1,75 @@
+{
+  "date": "2026-12-02T16:18:49+08:00",
+  "commit": "25b8a850a8bfdf20d5ac82cd4ffa0c0c205e6a1c",
+  "attemptId": "b5aae9a0-6756-464b-988c-53589521bb38",
+  "roleId": "backend",
+  "scoreBefore": 87.5,
+  "scoreAfter": 87.5,
+  "correctCount": 15,
+  "questionCount": 18,
+  "dimensions": [
+    {
+      "id": "programming",
+      "name": "程序设计",
+      "score": 66.67,
+      "correct": 2,
+      "total": 3
+    },
+    {
+      "id": "algorithms",
+      "name": "算法基础",
+      "score": 66.67,
+      "correct": 2,
+      "total": 3
+    },
+    {
+      "id": "database",
+      "name": "数据库",
+      "score": 66.67,
+      "correct": 2,
+      "total": 3
+    },
+    {
+      "id": "network",
+      "name": "计算机网络",
+      "score": 100.0,
+      "correct": 3,
+      "total": 3
+    },
+    {
+      "id": "os",
+      "name": "操作系统",
+      "score": 100.0,
+      "correct": 3,
+      "total": 3
+    },
+    {
+      "id": "software",
+      "name": "软件工程",
+      "score": 100.0,
+      "correct": 3,
+      "total": 3
+    }
+  ],
+  "wrongCounts": {
+    "all": 3,
+    "review": 2,
+    "mastered": 1
+  },
+  "accountBWrongCount": 0,
+  "targetQuestionId": "FCC-JAVASCRIPT-031",
+  "practiceCount": 1,
+  "practiceCorrect": true,
+  "practiceSelected": [
+    "A"
+  ],
+  "originalSelected": [
+    "B"
+  ],
+  "mastered": true,
+  "reportUnchanged": true,
+  "attemptRecordUnchanged": true,
+  "attemptHashBefore": "560a9bb3d9120b81c6cdbcc6aab2fde88d054e2388b0049712f705b7301e7cf0",
+  "attemptHashAfter": "560a9bb3d9120b81c6cdbcc6aab2fde88d054e2388b0049712f705b7301e7cf0",
+  "accountBDeniedStatus": 404
+}
