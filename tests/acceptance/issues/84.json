@@ -1,0 +1,6 @@
+{
+  "required_tests": [
+    "test_concurrent_submission.ConcurrentSubmissionTests.test_three_accounts_save_and_submit_same_role_concurrently",
+    "test_qa_checks.TestingDocsTests.test_testing_readme_links_resolve"
+  ]
+}

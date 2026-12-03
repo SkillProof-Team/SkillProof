@@ -47,6 +47,7 @@ $env:PYTHONPATH = 'backend'
 | `test_assessments.py` | 抽题、保存、提交、权限、多岗位和重复请求 |
 | `test_assessment_flow.py` | 默认题库、真实会话和评分下的完整测评流程 |
 | `test_answer_save_order.py` | 真实 HTTP 下延迟和并发保存的版本保护 |
+| `test_concurrent_submission.py` | 三账号同岗位并发保存与提交、报告读取及群体样本计数校验 |
 | `test_attempt_review.py` | 交卷后整卷回看接口、权限校验、题目快照与旧快照兼容 |
 | `test_wrongbook.py` | 错题收集、重练、掌握状态切换、隔离与快照保留 |
 | `test_population.py` | 同岗位群体参考统计、权重计算、权限与岗位隔离 |
@@ -152,4 +153,4 @@ CI 检查器需要工作流提供 PR 元数据、变更文件及本轮测试结�
 - 默认题库创建测评的检查方法见 [Issue #41 回归说明](issue-41-default-question-bank.md)。
 - 更新题目和清理本地测试数据见 [题库同步与本地重置](question-bank-sync.md)。
 - [题库人工复核记录](question-bank-review.md) 是发布题库的审核依据，应随题库维护。
-- Beta 阶段专项验证记录：[错题本验证记录](wrongbook.md)、[Issue #67 岗位群体参考](issue-67-population.md)、[Issue #68 新增题库兼容性验证](issue-68-question-bank-compatibility.md)、[Issue #85 四岗位预设参考](issue-85-role-baselines.md)。
+- Beta 阶段专项验证记录：[错题本验证记录](wrongbook.md)、[Issue #67 岗位群体参考](issue-67-population.md)、[Issue #68 新增题库兼容性验证](issue-68-question-bank-compatibility.md)、[Issue #85 四岗位预设参考](issue-85-role-baselines.md)、[Issue #84 v2.0 验收汇总报告](issue-84-v2-acceptance-report.md)。
