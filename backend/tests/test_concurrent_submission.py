@@ -118,7 +118,17 @@ class ConcurrentSubmissionTests(unittest.TestCase):
 
             review = client.get(f"/api/attempts/{attempt_id}/review")
             self.assertEqual(review.status_code, 200, f"account {idx} review: {review.text}")
-            self.assertEqual(len(review.json()["questions"]), 18)
+            review_questions = review.json()["questions"]
+            self.assertEqual(len(review_questions), 18)
+            # Verify each question's saved answer matches what was sent
+            for q in review_questions:
+                qid = q["id"]
+                expected = answers[qid]
+                actual = q.get("selected", [])
+                self.assertEqual(
+                    sorted(actual), sorted(expected),
+                    f"account {idx} question {qid}: saved {actual} != sent {expected}"
+                )
             return report_summary["id"]
 
         with ThreadPoolExecutor(max_workers=3) as pool:
