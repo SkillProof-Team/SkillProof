@@ -1,0 +1,118 @@
+{
+  "baselineCommit": "69eba28b13c161af73b0651e924006627af364a6",
+  "roleId": "backend",
+  "database": "temporary SQLite (WAL + busy_timeout=15000 + BEGIN IMMEDIATE)",
+  "populationBefore": {
+    "status": 200,
+    "elapsedMs": 18.1,
+    "sampleCount": 0,
+    "source": "preset",
+    "weight": 10
+  },
+  "accounts": [
+    {
+      "account": "demo-concurrent-1@example.com",
+      "attemptId": "238d5691-ba2a-4d15-99ed-25cceaea6895",
+      "save": {
+        "status": 200,
+        "elapsedMs": 7.99,
+        "answersVersion": 1,
+        "startedAt": "2026-12-03T02:28:15.085Z",
+        "finishedAt": "2026-12-03T02:28:15.093Z"
+      },
+      "submit": {
+        "status": 200,
+        "elapsedMs": 7.81,
+        "score": 20.83,
+        "correctCount": 4,
+        "questionCount": 18,
+        "startedAt": "2026-12-03T02:28:15.097Z",
+        "finishedAt": "2026-12-03T02:28:15.104Z"
+      },
+      "report": {
+        "status": 200,
+        "elapsedMs": 4.19,
+        "reportId": "238d5691-ba2a-4d15-99ed-25cceaea6895",
+        "dimensionCount": 6,
+        "score": 20.83
+      },
+      "review": {
+        "status": 200,
+        "elapsedMs": 6.06,
+        "questionCount": 18
+      }
+    },
+    {
+      "account": "demo-concurrent-2@example.com",
+      "attemptId": "c9d6d778-4d20-4522-9ee0-910c18549d29",
+      "save": {
+        "status": 200,
+        "elapsedMs": 11.25,
+        "answersVersion": 1,
+        "startedAt": "2026-12-03T02:28:15.085Z",
+        "finishedAt": "2026-12-03T02:28:15.096Z"
+      },
+      "submit": {
+        "status": 200,
+        "elapsedMs": 10.96,
+        "score": 8.33,
+        "correctCount": 1,
+        "questionCount": 18,
+        "startedAt": "2026-12-03T02:28:15.096Z",
+        "finishedAt": "2026-12-03T02:28:15.107Z"
+      },
+      "report": {
+        "status": 200,
+        "elapsedMs": 2.5,
+        "reportId": "c9d6d778-4d20-4522-9ee0-910c18549d29",
+        "dimensionCount": 6,
+        "score": 8.33
+      },
+      "review": {
+        "status": 200,
+        "elapsedMs": 9.25,
+        "questionCount": 18
+      }
+    },
+    {
+      "account": "demo-concurrent-3@example.com",
+      "attemptId": "8f103fd5-34ba-45a6-a6e0-cb2a2be39096",
+      "save": {
+        "status": 200,
+        "elapsedMs": 9.6,
+        "answersVersion": 1,
+        "startedAt": "2026-12-03T02:28:15.084Z",
+        "finishedAt": "2026-12-03T02:28:15.094Z"
+      },
+      "submit": {
+        "status": 200,
+        "elapsedMs": 22.73,
+        "score": 29.17,
+        "correctCount": 5,
+        "questionCount": 18,
+        "startedAt": "2026-12-03T02:28:15.097Z",
+        "finishedAt": "2026-12-03T02:28:15.120Z"
+      },
+      "report": {
+        "status": 200,
+        "elapsedMs": 11.71,
+        "reportId": "8f103fd5-34ba-45a6-a6e0-cb2a2be39096",
+        "dimensionCount": 6,
+        "score": 29.17
+      },
+      "review": {
+        "status": 200,
+        "elapsedMs": 5.8,
+        "questionCount": 18
+      }
+    }
+  ],
+  "populationAfter": {
+    "status": 200,
+    "elapsedMs": 10.53,
+    "sampleCount": 3,
+    "sampleDelta": 3,
+    "source": "weighted",
+    "weight": 10
+  }
+}

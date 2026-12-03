@@ -1,0 +1,11 @@
+{
+  "required_tests": [
+    "test_wrongbook.WrongbookTests.test_collects_only_wrong_answers_and_does_not_leak_active_solutions",
+    "test_wrongbook.WrongbookTests.test_practice_exact_sets_idempotency_and_no_report_changes",
+    "test_wrongbook.WrongbookTests.test_mastery_relogin_restart_and_move_back",
+    "test_wrongbook.WrongbookTests.test_user_isolation_for_list_detail_practice_mastery",
+    "frontend/tests/WrongbookPage.test.tsx > WrongbookPage > hides the solution while practicing, persists a result and keeps mastery manual",
+    "frontend/tests/WrongbookPage.test.tsx > WrongbookPage > moves an item to mastered and back through the API",
+    "frontend/tests/integration/apiIntegration.test.ts > API integration > collects wrong answers, practices and restores mastery without changing the report"
+  ]
+}
