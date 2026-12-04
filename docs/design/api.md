@@ -605,7 +605,7 @@ X-CSRF-Token: <当前会话的csrfToken>
 {"detail":"本次练习已提交，请开始新一轮重练"}
 ```
 
-QA 可据此设计成功用例（200、isCorrect=true、次数为 1、mastered=false）和冲突用例（409、次数仍为 1、原报告不变）。重试 A/C 仍成功且不重复计次。对应已有测试为 `WrongbookTests.test_practice_exact_sets_idempotency_and_no_report_changes`。王绥源的可用性确认待记录于 PR，不能以已有测试代替其 Review。
+QA 可据此设计成功用例（200、isCorrect=true、次数为 1、mastered=false）和冲突用例（409、次数仍为 1、原报告不变）。沿用本例同一 requestId 重试 A/C 仍成功，复用原 result，practiceCount 保持 1；换新 requestId 才开始新一轮并增加次数。已有测试先用另一 requestId 答错一次，再用新 requestId 答对一次，因此重试前后 practiceCount 均为 2，并非重试导致从 1 增为 2。对应已有测试为 `WrongbookTests.test_practice_exact_sets_idempotency_and_no_report_changes`。王绥源的可用性确认待记录于 PR，不能以已有测试代替其 Review。
 
 ## 12. 同岗位群体对比
 

@@ -6,6 +6,7 @@
     "test_wrongbook.WrongbookTests.test_filters_pagination_and_query_validation",
     "test_population.PopulationTests.test_weighted_math_retake_changes_deletion_and_role_isolation",
     "test_population.PopulationTests.test_auth_validation_and_sample_only_mean",
-    "test_population.PopulationTests.test_second_user_counts_once_and_mean_is_per_user"
+    "test_population.PopulationTests.test_second_user_counts_once_and_mean_is_per_user",
+    "test_qa_checks.TestingDocsTests.test_testing_readme_links_resolve"
   ]
 }
