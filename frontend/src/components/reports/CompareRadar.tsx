@@ -34,7 +34,7 @@ export function CompareRadar({ items, beforeLabel, afterLabel }: CompareRadarPro
     values.map((value, index) => pointAt(index, clamp(value)).join(',')).join(' ')
 
   const describe = items
-    .map((item) => `${item.name} 前 ${scoreText(item.before.score)} 分、后 ${scoreText(item.after.score)} 分`)
+    .map((item) => `${item.name} 较早 ${scoreText(item.before.score)} 分、较晚 ${scoreText(item.after.score)} 分`)
     .join('，')
 
   return (
@@ -103,7 +103,7 @@ export function CompareRadar({ items, beforeLabel, afterLabel }: CompareRadarPro
           <span className="compare-radar__swatch compare-radar__swatch--after" aria-hidden="true" />
           {afterLabel}
         </span>
-        <span className="compare-radar__note">各维度满分 100 分，两条轮廓只描述两次抽题的作答差异。</span>
+        <span className="compare-radar__note">各维度满分 100 分。</span>
       </figcaption>
     </figure>
   )

@@ -28,6 +28,12 @@ test.describe('桌面端同岗位复测与历史对比回归', () => {
       await expect(page.getByRole('status')).toContainText('共 1 条记录')
       await expect(page.getByText('该岗位只有一次可对比的已提交记录，完成一次复测后即可对比两次结果。')).toBeVisible()
 
+      const record = page.getByRole('article')
+      await expect(record.getByRole('button', { name: '查看结果' })).toBeVisible()
+      await expect(record.getByText(/抽题蓝图/)).toBeHidden()
+      await record.getByText('记录详情', { exact: true }).click()
+      await expect(record.getByText(/抽题蓝图/)).toBeVisible()
+
       await page.getByRole('button', { name: '复测该岗位' }).click()
       await expect(page).toHaveURL(/\/attempts\/[^/]+$/)
       await expect(page.getByRole('heading', { name: '能力测评' })).toBeVisible()
@@ -47,8 +53,8 @@ test.describe('桌面端同岗位复测与历史对比回归', () => {
       await compareCheckboxes.nth(1).check()
 
       const compareSection = page.locator('section.history-compare')
-      await expect(compareSection.getByText(/基准：/)).toBeVisible()
-      await expect(compareSection.getByText(/对比：/)).toBeVisible()
+      await expect(compareSection.getByText(/较早：/)).toBeVisible()
+      await expect(compareSection.getByText(/较晚：/)).toBeVisible()
 
       const compareTable = compareSection.getByRole('table', { name: '两次测评各维度得分与差值' })
       await expect(compareTable.getByRole('columnheader', { name: '差值' })).toBeVisible()

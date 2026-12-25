@@ -134,6 +134,9 @@ export function HistoryPage({ onBack, onOpenReport, onOpenAttempt, onRetest, top
     .map((id) => items.find((item) => item.id === id))
     .filter((item): item is HistoryItem => item !== undefined)
   const comparison = selectedItems.length === 2 ? buildComparison(selectedItems[0], selectedItems[1]) : null
+  const comparisonNotes = comparison?.ok
+    ? comparison.comparison.limitations.filter((limitation) => limitation !== 'reusedQuestions')
+    : []
 
   const toggleSelect = (item: HistoryItem) => {
     if (!canCompare(item)) return
@@ -267,13 +270,6 @@ export function HistoryPage({ onBack, onOpenReport, onOpenAttempt, onRetest, top
                           </strong>
                         </div>
 
-                        <p className="history-item__version">
-                          题库版本 {item.questionBankVersion ?? '未知'}
-                          {' · '}评分规则 {item.modelVersion}
-                          {' · '}抽题蓝图 {item.blueprintVersion}
-                          {item.reusedQuestionCount > 0 ? ` · 重复题 ${item.reusedQuestionCount} 道` : ''}
-                        </p>
-
                         {item.status === 'submitted' && item.score === null && (
                           <p className="history-item__warning">
                             这次结果的分数快照不可用，无法查看详情，也不能参与对比。
@@ -303,6 +299,15 @@ export function HistoryPage({ onBack, onOpenReport, onOpenAttempt, onRetest, top
                             </label>
                           )}
                         </div>
+                        <details className="history-item__version">
+                          <summary>记录详情</summary>
+                          <p>
+                            题库版本 {item.questionBankVersion ?? '未知'}
+                            {' · '}评分规则 {item.modelVersion}
+                            {' · '}抽题蓝图 {item.blueprintVersion}
+                            {item.reusedQuestionCount > 0 ? ` · 重复题 ${item.reusedQuestionCount} 道` : ''}
+                          </p>
+                        </details>
                       </article>
                     </li>
                   )
@@ -339,11 +344,11 @@ export function HistoryPage({ onBack, onOpenReport, onOpenAttempt, onRetest, top
               <div className="history-compare__body">
                 <p className="history-compare__summary">
                   <span>
-                    基准：{scoreText(comparison.comparison.before.score)} 分 ·{' '}
+                    较早：{scoreText(comparison.comparison.before.score)} 分 ·{' '}
                     {dateText(comparison.comparison.before.submittedAt)}
                   </span>
                   <span>
-                    对比：{scoreText(comparison.comparison.after.score)} 分 ·{' '}
+                    较晚：{scoreText(comparison.comparison.after.score)} 分 ·{' '}
                     {dateText(comparison.comparison.after.submittedAt)}
                   </span>
                 </p>
@@ -351,52 +356,46 @@ export function HistoryPage({ onBack, onOpenReport, onOpenAttempt, onRetest, top
                 <div className="history-compare__charts">
                   <CompareRadar
                     items={comparison.comparison.dimensions}
-                    beforeLabel={`基准 ${scoreText(comparison.comparison.before.score)} 分`}
-                    afterLabel={`对比 ${scoreText(comparison.comparison.after.score)} 分`}
+                    beforeLabel={`较早 ${scoreText(comparison.comparison.before.score)} 分`}
+                    afterLabel={`较晚 ${scoreText(comparison.comparison.after.score)} 分`}
                   />
-                </div>
-
-                <div className="history-compare__table-wrap">
-                  <table className="history-compare__table">
-                    <caption className="history-visually-hidden">两次测评各维度得分与差值</caption>
-                    <thead>
-                      <tr>
-                        <th scope="col">知识维度</th>
-                        <th scope="col">基准</th>
-                        <th scope="col">对比</th>
-                        {comparison.comparison.diffAllowed && <th scope="col">差值</th>}
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {comparison.comparison.dimensions.map((item) => (
-                        <tr key={item.id}>
-                          <th scope="row">{item.name}</th>
-                          <td>{scoreText(item.before.score)}</td>
-                          <td>{scoreText(item.after.score)}</td>
-                          {comparison.comparison.diffAllowed && (
-                            <td className={`history-delta history-delta--${deltaKind(item.delta)}`}>
-                              {deltaText(item.delta)}
-                            </td>
-                          )}
+                  <div className="history-compare__table-wrap">
+                    <table className="history-compare__table">
+                      <caption className="history-visually-hidden">两次测评各维度得分与差值</caption>
+                      <thead>
+                        <tr>
+                          <th scope="col">知识维度</th>
+                          <th scope="col">较早</th>
+                          <th scope="col">较晚</th>
+                          {comparison.comparison.diffAllowed && <th scope="col">差值</th>}
                         </tr>
-                      ))}
-                    </tbody>
-                  </table>
+                      </thead>
+                      <tbody>
+                        {comparison.comparison.dimensions.map((item) => (
+                          <tr key={item.id}>
+                            <th scope="row">{item.name}</th>
+                            <td>{scoreText(item.before.score)}</td>
+                            <td>{scoreText(item.after.score)}</td>
+                            {comparison.comparison.diffAllowed && (
+                              <td className={`history-delta history-delta--${deltaKind(item.delta)}`}>
+                                {deltaText(item.delta)}
+                              </td>
+                            )}
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
                 </div>
-                <p className="history-compare__table-hint">表格可左右滑动查看完整列</p>
 
-                {comparison.comparison.limitations.length > 0 && (
+                {comparisonNotes.length > 0 && (
                   <ul className="history-compare__limits">
-                    {comparison.comparison.limitations.map((limitation) => (
+                    {comparisonNotes.map((limitation) => (
                       <li key={limitation}>{LIMITATION_TEXT[limitation]}</li>
                     ))}
                   </ul>
                 )}
 
-                <p className="history-compare__notice">
-                  差值只描述这两次抽题的作答差异，可能受题目难度、题库覆盖和重复题影响，
-                  不代表能力提升或下降的因果结论，也不代表岗位胜任力。
-                </p>
               </div>
             )}
           </section>
