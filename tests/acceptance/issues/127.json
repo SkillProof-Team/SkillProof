@@ -1,0 +1,10 @@
+{
+  "required_tests": [
+    "frontend/tests/AppJobs.test.tsx > App job selection > shows the selected role details and sends the chosen role, with creation errors cleared on switch",
+    "frontend/tests/PopulationComparison.test.tsx > switches reference mode, preserves individual data, shows signed differences and sample source",
+    "frontend/tests/e2e/auth-resume.test.ts > desktop > 桌面端认证与续答回归 > 注册登录、选岗、单多选自动保存及刷新与重新登录续答",
+    "frontend/tests/e2e/full-assessment-wrongbook.test.ts > desktop > 桌面端完整测评与错题闭环回归 > 完整18题作答提交、能力画像、作答复盘、错题重练与掌握状态",
+    "frontend/tests/e2e/retake-history.test.ts > desktop > 桌面端同岗位复测与历史对比回归 > 同岗位再次测评及历史结果对比",
+    "frontend/tests/e2e/mobile-regression.test.ts > mobile > 移动端关键流程回归 > 移动端注册、选岗、自动保存刷新续答、18题提交、复盘、错题本与历史页"
+  ]
+}

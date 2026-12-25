@@ -30,7 +30,7 @@ export default function JobSelectionPage({
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState('')
   const [retryCount, setRetryCount] = useState(0)
-  const [isSelecting, setIsSelecting] = useState(false)
+  const [selectingRoleId, setSelectingRoleId] = useState<string | null>(null)
   const [referenceRole, setReferenceRole] = useState<string | null>(null)
   const [expandedTopics, setExpandedTopics] = useState<Record<string, boolean>>({})
 
@@ -58,17 +58,17 @@ export default function JobSelectionPage({
   }
 
   async function selectRole(roleId: string) {
-    if (isSelecting || isLoggingOut || isStarting) return
-    setIsSelecting(true)
+    if (selectingRoleId || isLoggingOut || isStarting) return
+    setSelectingRoleId(roleId)
     try {
       await onSelectRole(roleId)
     } finally {
-      setIsSelecting(false)
+      setSelectingRoleId(null)
     }
   }
 
   const selectedRole = catalog?.roles.find((role) => role.id === selectedRoleId && role.enabled === true)
-  const navDisabled = isLoggingOut || isSelecting || isStarting
+  const navDisabled = isLoggingOut || selectingRoleId !== null || isStarting
 
   const collapsibleDimensions = selectedRole && catalog
     ? catalog.dimensions.filter((dimension) => (selectedRole.topics?.[dimension.id]?.length ?? 0) > DEFAULT_VISIBLE_TOPICS)
@@ -113,7 +113,7 @@ export default function JobSelectionPage({
 
           <div className="jobs-hero">
             <h1>选择目标岗位</h1>
-            <p className="jobs-desc">选择目标岗位，查看对应的六维能力要求并开始测评。</p>
+            <p className="jobs-desc">选择岗位后，即可查看考点并开始测评。</p>
           </div>
 
           <section aria-label="岗位列表" aria-busy={isLoading}>
@@ -159,12 +159,7 @@ export default function JobSelectionPage({
 
                 {catalog.roles.length > 0 && (
                   <div className="jobs-workspace">
-                    <div className="jobs-sidebar">
-                      <div className="jobs-sidebar-header">
-                        <span>可选岗位</span>
-                        <span className="jobs-sidebar-count">共 {catalog.roles.length} 个方向</span>
-                      </div>
-
+                    <div>
                       <div className="jobs-role-list">
                         {catalog.roles.map((role) => {
                           const isSelected = role.id === selectedRole?.id
@@ -196,8 +191,8 @@ export default function JobSelectionPage({
                                   >
                                     {isDisabled
                                       ? '暂未开放'
-                                      : isSelecting
-                                        ? '正在验证登录状态…'
+                                      : selectingRoleId === role.id
+                                        ? '选择中…'
                                         : isSelected
                                           ? '已选择'
                                           : '选择该岗位'}
@@ -210,56 +205,12 @@ export default function JobSelectionPage({
                       </div>
                     </div>
 
-                    <div className="jobs-detail-pane">
-                      {!selectedRole ? (
-                        <div className="jobs-empty-detail">
-                          <p className="jobs-empty-title">选择一个目标岗位</p>
-                          <p className="jobs-empty-desc">
-                            查看对应的六维能力结构、考察知识点、参考基线与测评入口。
-                          </p>
-                          <svg
-                            className="jobs-empty-radar"
-                            viewBox="0 0 360 220"
-                            aria-hidden="true"
-                          >
-                            <g fill="none" stroke="#e4e4e7" strokeWidth="1">
-                              <polygon points="180,34 246,72 246,148 180,186 114,148 114,72" />
-                              <polygon points="180,62 222,86 222,134 180,158 138,134 138,86" strokeDasharray="3 3" />
-                              <line x1="180" y1="34" x2="180" y2="186" stroke="#ececf1" />
-                              <line x1="246" y1="72" x2="114" y2="148" stroke="#ececf1" />
-                              <line x1="246" y1="148" x2="114" y2="72" stroke="#ececf1" />
-                            </g>
-                            <g fill="#5b46d6" opacity="0.28">
-                              <circle cx="180" cy="34" r="2.5" />
-                              <circle cx="246" cy="72" r="2.5" />
-                              <circle cx="246" cy="148" r="2.5" />
-                              <circle cx="180" cy="186" r="2.5" />
-                              <circle cx="114" cy="148" r="2.5" />
-                              <circle cx="114" cy="72" r="2.5" />
-                            </g>
-                            <g fill="#71717a" fontSize="12" textAnchor="middle">
-                              <text x="180" y="20">程序设计</text>
-                              <text x="260" y="76" textAnchor="start">算法基础</text>
-                              <text x="260" y="152" textAnchor="start">数据库</text>
-                              <text x="180" y="206">计算机网络</text>
-                              <text x="100" y="152" textAnchor="end">操作系统</text>
-                              <text x="100" y="76" textAnchor="end">软件工程</text>
-                            </g>
-                          </svg>
-                          <div className="jobs-empty-meta">
-                            <span>18 题单选与多选</span>
-                            <span aria-hidden="true">·</span>
-                            <span>支持随时保存续答</span>
-                            <span aria-hidden="true">·</span>
-                            <span>生成六维能力画像</span>
-                          </div>
-                        </div>
-                      ) : (
+                    {selectedRole && (
+                      <div className="jobs-detail-pane">
                         <article className="jobs-detail-card" aria-label="已选岗位">
                           <div className="jobs-detail-header">
                             <div className="jobs-detail-intro">
                               <p className="jobs-selected-status" role="status">已选择：{selectedRole.name}</p>
-                              <p className="jobs-detail-desc">{selectedRole.description}</p>
                             </div>
                             <div className="jobs-detail-actions">
                               <button
@@ -371,8 +322,8 @@ export default function JobSelectionPage({
                             )}
                           </div>
                         </article>
-                      )}
-                    </div>
+                      </div>
+                    )}
                   </div>
                 )}
               </>

@@ -40,11 +40,12 @@ describe('App job selection', () => {
     render(<App />)
 
     const cards = await screen.findAllByRole('article')
+    expect(screen.queryByRole('article', { name: '已选岗位' })).toBeNull()
     expect(within(cards[2]).getByRole<HTMLButtonElement>('button', { name: '暂未开放' }).disabled).toBe(true)
     fireEvent.click(within(cards[1]).getByRole('button', { name: '选择该岗位' }))
     const selection = within(await screen.findByRole('article', { name: '已选岗位' }))
     expect(selection.getByText('已选择：前端开发')).toBeTruthy()
-    expect(selection.getByText('程序设计与网络交互')).toBeTruthy()
+    expect(within(cards[1]).getByText('程序设计与网络交互')).toBeTruthy()
     expect(selection.getByText('岗位权重 25%')).toBeTruthy()
     expect(selection.getByText('引用与可变对象')).toBeTruthy()
 
@@ -56,7 +57,7 @@ describe('App job selection', () => {
 
     fireEvent.click(within(cards[0]).getByRole('button', { name: '选择该岗位' }))
     await waitFor(() => expect(selection.getByText('已选择：后端开发')).toBeTruthy())
-    expect(selection.getByText('服务端程序与可靠接口')).toBeTruthy()
+    expect(within(cards[0]).getByText('服务端程序与可靠接口')).toBeTruthy()
     expect(selection.getByText('队列与先进先出')).toBeTruthy()
     expect(selection.queryByText(/岗位权重/)).toBeNull()
     expect(selection.queryByText('引用与可变对象')).toBeNull()
