@@ -1,0 +1,7 @@
+{
+  "required_tests": [
+    "frontend/tests/AppHome.test.tsx > keeps the selected page after leaving a pending retest from home",
+    "frontend/tests/AppHome.test.tsx > keeps the selected page after leaving a pending retest from history",
+    "frontend/tests/AppHome.test.tsx > opens the retest when the user stays on the initiating page"
+  ]
+}

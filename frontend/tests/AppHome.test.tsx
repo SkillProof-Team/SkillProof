@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, expect, test, vi } from 'vitest'
 import App from '../src/App'
 import type { WrongList } from '../src/lib/wrongbookApi'
@@ -28,6 +28,53 @@ const emptyWrongList: WrongList = {
 }
 
 afterEach(() => vi.unstubAllEnvs())
+
+function stubRetest() {
+  const latest = submittedAttempt({ roleId: 'backend', roleName: '后端开发' })
+  let resolveResponse!: (response: Response) => void
+  const response = new Promise<Response>((resolve) => { resolveResponse = resolve })
+  const fetchMock = stubFetch().mockImplementation(async (url, options) => {
+    if (url === '/api/auth/me') return Response.json(session)
+    if (url === '/api/attempts/history') return Response.json({ items: [latest] })
+    if (url === '/api/wrong-questions?status=review&limit=20&offset=0') return Response.json(emptyWrongList)
+    if (url === '/api/attempts' && options?.method === 'POST') return response
+    if (url === '/api/attempts/new-attempt') return Response.json(attempt)
+    throw new Error(`Unexpected request: ${url}`)
+  })
+  return { fetchMock, finish: () => resolveResponse(Response.json(attempt)) }
+}
+
+test.each([
+  ['home', { start: '/', retest: '复测后端开发', leave: /完整对比/, destination: '/history' }],
+  ['history', { start: '/history', retest: '复测该岗位', leave: '个人首页', destination: '/' }],
+] as const)('keeps the selected page after leaving a pending retest from %s', async (_source, {
+  start, retest, leave, destination,
+}) => {
+  window.history.replaceState(null, '', start)
+  const { fetchMock, finish } = stubRetest()
+  render(<App />)
+
+  fireEvent.click(await screen.findByRole('button', { name: retest }))
+  await waitFor(() => expect(fetchMock).toHaveBeenCalledWith('/api/attempts', expect.objectContaining({ method: 'POST' })))
+  fireEvent.click(screen.getByRole('button', { name: leave }))
+  expect(window.location.pathname).toBe(destination)
+
+  // Resolve even after cancellation to exercise a response already in flight.
+  await act(async () => finish())
+  expect(window.location.pathname).toBe(destination)
+  expect(fetchMock).not.toHaveBeenCalledWith('/api/attempts/new-attempt', expect.anything())
+})
+
+test('opens the retest when the user stays on the initiating page', async () => {
+  window.history.replaceState(null, '', '/')
+  const { finish } = stubRetest()
+  render(<App />)
+
+  fireEvent.click(await screen.findByRole('button', { name: '复测后端开发' }))
+  await act(async () => finish())
+  expect(await screen.findByRole('heading', { name: attempt.questions[0].stem })).toBeTruthy()
+  expect(window.location.pathname).toBe('/attempts/new-attempt')
+})
 
 async function loginAndStartAssessment(prefix: string) {
   vi.stubEnv('BASE_URL', `${prefix}/`)
