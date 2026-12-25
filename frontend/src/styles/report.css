@@ -95,11 +95,6 @@
   font-variant-numeric: tabular-nums;
 }
 
-.result-stat__note {
-  font-size: 12px;
-  color: var(--result-muted);
-}
-
 /* ---------- 分区 ---------- */
 
 .result-section {

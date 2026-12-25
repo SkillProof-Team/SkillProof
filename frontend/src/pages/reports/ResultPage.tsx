@@ -151,17 +151,12 @@ export function ResultPage({ attemptId, onOpenHistory, onOpenWrongbook, topNav }
         <div className="result-stat">
           <span className="result-stat__label">综合分</span>
           <strong className="result-stat__value">{scoreText(report.score)}</strong>
-          <span className="result-stat__note">
-            {['role-difficulty-1-2-5-v1', 'role-difficulty-1-2-3-v2'].includes(report.modelVersion) ? '岗位与题目难度加权分' : '题目难度加权分'}
-            （0–100）
-          </span>
         </div>
         <div className="result-stat">
           <span className="result-stat__label">正确题数</span>
           <strong className="result-stat__value">
             {report.correctCount} / {report.questionCount}
           </strong>
-          <span className="result-stat__note">多选题全选对才得分</span>
         </div>
         <div className="result-stat">
           <span className="result-stat__label">测评题数</span>

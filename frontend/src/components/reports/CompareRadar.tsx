@@ -34,7 +34,7 @@ export function CompareRadar({ items, beforeLabel, afterLabel }: CompareRadarPro
     values.map((value, index) => pointAt(index, clamp(value)).join(',')).join(' ')
 
   const describe = items
-    .map((item) => `${item.name} 前 ${scoreText(item.before.score)} 分、后 ${scoreText(item.after.score)} 分`)
+    .map((item) => `${item.name} 较早 ${scoreText(item.before.score)} 分、较晚 ${scoreText(item.after.score)} 分`)
     .join('，')
 
   return (

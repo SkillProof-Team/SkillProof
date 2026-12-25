@@ -134,6 +134,9 @@ export function HistoryPage({ onBack, onOpenReport, onOpenAttempt, onRetest, top
     .map((id) => items.find((item) => item.id === id))
     .filter((item): item is HistoryItem => item !== undefined)
   const comparison = selectedItems.length === 2 ? buildComparison(selectedItems[0], selectedItems[1]) : null
+  const comparisonNotes = comparison?.ok
+    ? comparison.comparison.limitations.filter((limitation) => limitation !== 'reusedQuestions')
+    : []
 
   const toggleSelect = (item: HistoryItem) => {
     if (!canCompare(item)) return
@@ -341,11 +344,11 @@ export function HistoryPage({ onBack, onOpenReport, onOpenAttempt, onRetest, top
               <div className="history-compare__body">
                 <p className="history-compare__summary">
                   <span>
-                    基准：{scoreText(comparison.comparison.before.score)} 分 ·{' '}
+                    较早：{scoreText(comparison.comparison.before.score)} 分 ·{' '}
                     {dateText(comparison.comparison.before.submittedAt)}
                   </span>
                   <span>
-                    对比：{scoreText(comparison.comparison.after.score)} 分 ·{' '}
+                    较晚：{scoreText(comparison.comparison.after.score)} 分 ·{' '}
                     {dateText(comparison.comparison.after.submittedAt)}
                   </span>
                 </p>
@@ -353,8 +356,8 @@ export function HistoryPage({ onBack, onOpenReport, onOpenAttempt, onRetest, top
                 <div className="history-compare__charts">
                   <CompareRadar
                     items={comparison.comparison.dimensions}
-                    beforeLabel={`基准 ${scoreText(comparison.comparison.before.score)} 分`}
-                    afterLabel={`对比 ${scoreText(comparison.comparison.after.score)} 分`}
+                    beforeLabel={`较早 ${scoreText(comparison.comparison.before.score)} 分`}
+                    afterLabel={`较晚 ${scoreText(comparison.comparison.after.score)} 分`}
                   />
                   <div className="history-compare__table-wrap">
                     <table className="history-compare__table">
@@ -362,8 +365,8 @@ export function HistoryPage({ onBack, onOpenReport, onOpenAttempt, onRetest, top
                       <thead>
                         <tr>
                           <th scope="col">知识维度</th>
-                          <th scope="col">基准</th>
-                          <th scope="col">对比</th>
+                          <th scope="col">较早</th>
+                          <th scope="col">较晚</th>
                           {comparison.comparison.diffAllowed && <th scope="col">差值</th>}
                         </tr>
                       </thead>
@@ -385,9 +388,9 @@ export function HistoryPage({ onBack, onOpenReport, onOpenAttempt, onRetest, top
                   </div>
                 </div>
 
-                {comparison.comparison.limitations.length > 0 && (
+                {comparisonNotes.length > 0 && (
                   <ul className="history-compare__limits">
-                    {comparison.comparison.limitations.map((limitation) => (
+                    {comparisonNotes.map((limitation) => (
                       <li key={limitation}>{LIMITATION_TEXT[limitation]}</li>
                     ))}
                   </ul>

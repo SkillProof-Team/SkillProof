@@ -39,10 +39,11 @@ describe('HistoryPage', () => {
 
   test('compares all six dimensions when two same-role attempts are selected', async () => {
     const { before, after } = comparisonAttempts()
-    renderHistory([after, before])
+    renderHistory([{ ...after, reusedQuestionCount: 1 }, before])
 
     const table = await selectBothAttempts()
-    expect(table.getAllByRole('columnheader').map((header) => header.textContent)).toEqual(['知识维度', '基准', '对比', '差值'])
+    expect(table.getAllByRole('columnheader').map((header) => header.textContent)).toEqual(['知识维度', '较早', '较晚', '差值'])
+    expect(screen.queryByText(/重复作答会抬高分数/)).toBeNull()
     expect(table.getAllByRole('row').slice(1).map((row) => {
       const cells = within(row)
       return [cells.getByRole('rowheader').textContent, ...cells.getAllByRole('cell').map((cell) => cell.textContent)]
@@ -81,7 +82,7 @@ describe('HistoryPage', () => {
     renderHistory([{ ...after, modelVersion: 'scoring-v2' }, before])
 
     const table = await selectBothAttempts()
-    expect(table.getAllByRole('columnheader').map((header) => header.textContent)).toEqual(['知识维度', '基准', '对比'])
+    expect(table.getAllByRole('columnheader').map((header) => header.textContent)).toEqual(['知识维度', '较早', '较晚'])
     const firstRow = within(table.getAllByRole('row')[1])
     expect(firstRow.getAllByRole('cell').map((cell) => cell.textContent)).toEqual(['66.67', '83.33'])
     expect(screen.getByText('两次测评使用的评分规则版本不同，分数不可直接相减，仅并列展示各自得分。')).not.toBeNull()

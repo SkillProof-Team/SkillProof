@@ -53,8 +53,8 @@ test.describe('桌面端同岗位复测与历史对比回归', () => {
       await compareCheckboxes.nth(1).check()
 
       const compareSection = page.locator('section.history-compare')
-      await expect(compareSection.getByText(/基准：/)).toBeVisible()
-      await expect(compareSection.getByText(/对比：/)).toBeVisible()
+      await expect(compareSection.getByText(/较早：/)).toBeVisible()
+      await expect(compareSection.getByText(/较晚：/)).toBeVisible()
 
       const compareTable = compareSection.getByRole('table', { name: '两次测评各维度得分与差值' })
       await expect(compareTable.getByRole('columnheader', { name: '差值' })).toBeVisible()
