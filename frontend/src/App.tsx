@@ -56,10 +56,14 @@ function AppRoutes() {
   const historyIndex = useRef<number>(window.history.state?.skillproofIndex ?? 0)
   const restoringHistory = useRef(false)
 
-  const clearSession = useCallback((notice: string) => {
+  const cancelAttemptCreation = useCallback(() => {
     creationRequest.current?.abort()
     creationRequest.current = null
     setIsStarting(false)
+  }, [])
+
+  const clearSession = useCallback((notice: string) => {
+    cancelAttemptCreation()
     setCsrfToken(null)
     setUser(null)
     setSelectedRoleId(null)
@@ -67,7 +71,7 @@ function AppRoutes() {
     setMessage(notice)
     setAccountError('')
     setPath('/login')
-  }, [])
+  }, [cancelAttemptCreation])
 
   useEffect(() => {
     window.history.replaceState({ ...window.history.state, skillproofIndex: historyIndex.current }, '')
@@ -87,9 +91,7 @@ function AppRoutes() {
         return
       }
       historyIndex.current = typeof nextIndex === 'number' ? nextIndex : historyIndex.current
-      creationRequest.current?.abort()
-      creationRequest.current = null
-      setIsStarting(false)
+      cancelAttemptCreation()
       let nextPath = stripBasePath(window.location.pathname)
       if (!isCheckingSession && !sessionError) {
         nextPath = user ? authenticatedPath(nextPath) : nextPath === '/register' ? '/register' : '/login'
@@ -101,7 +103,7 @@ function AppRoutes() {
 
     window.addEventListener('popstate', updatePath)
     return () => window.removeEventListener('popstate', updatePath)
-  }, [user, isCheckingSession, sessionError, path])
+  }, [user, isCheckingSession, sessionError, path, cancelAttemptCreation])
 
   useEffect(() => {
     const controller = new AbortController()
@@ -184,6 +186,7 @@ function AppRoutes() {
       historyIndex.current += 1
       window.history.pushState({ skillproofIndex: historyIndex.current }, '', withBasePath(next))
     }
+    if (next !== path) cancelAttemptCreation()
     setPath(next)
   }
 
@@ -258,9 +261,9 @@ function AppRoutes() {
   }
 
   /**
-   * 从历史记录页发起复测。
+   * 从个人首页或历史记录页发起复测。
    * 复用与「开始 / 继续测评」相同的创建接口：该岗位有进行中测评时继续作答，
-   * 其他岗位有进行中测评时后端返回 409，由历史页展示提示。
+   * 其他岗位有进行中测评时后端返回 409，由发起页面展示提示。
    */
   async function startRetest(roleId: string) {
     if (creationRequest.current || isLoggingOut) return
@@ -273,6 +276,8 @@ function AppRoutes() {
       setUser(data.user)
       const attempt = await createAttempt(roleId, controller.signal)
       if (!controller.signal.aborted) navigate(`/attempts/${encodeURIComponent(attempt.id)}`)
+    } catch (error) {
+      if (!controller.signal.aborted) throw error
     } finally {
       if (creationRequest.current === controller) creationRequest.current = null
     }
