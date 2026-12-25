@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { AttemptReview, type AttemptReviewHandle } from '../../components/reports/AttemptReview'
 import { PopulationComparison } from '../../components/reports/PopulationComparison'
-import { DimensionBars } from '../../components/reports/DimensionBars'
 import { LearningRecommendations } from '../../components/reports/LearningRecommendations'
 import type { ReactNode } from 'react'
 import TopNav, { type SharedTopNavConfig } from '../../components/TopNav'
@@ -154,7 +153,7 @@ export function ResultPage({ attemptId, onOpenHistory, onOpenWrongbook, topNav }
           <strong className="result-stat__value">{scoreText(report.score)}</strong>
           <span className="result-stat__note">
             {['role-difficulty-1-2-5-v1', 'role-difficulty-1-2-3-v2'].includes(report.modelVersion) ? '岗位与题目难度加权分' : '题目难度加权分'}
-            ，0–100，不设及格线
+            （0–100）
           </span>
         </div>
         <div className="result-stat">
@@ -162,29 +161,18 @@ export function ResultPage({ attemptId, onOpenHistory, onOpenWrongbook, topNav }
           <strong className="result-stat__value">
             {report.correctCount} / {report.questionCount}
           </strong>
-          <span className="result-stat__note">多选题按正确选项集合完整计分</span>
+          <span className="result-stat__note">多选题全选对才得分</span>
         </div>
         <div className="result-stat">
           <span className="result-stat__label">测评题数</span>
           <strong className="result-stat__value">{report.questionCount} 道</strong>
-          <span className="result-stat__note">六个知识维度均需有实际题目</span>
         </div>
       </section>
-
-      <p className="result-notice">
-        本页只描述本次抽取题目的作答表现，不代表完整工程能力、岗位胜任力或就业概率。
-      </p>
 
       <AttemptReview key={`review-${attemptId}`} attemptId={attemptId} reviewRef={attemptReviewRef} />
 
       <section className="result-section" aria-labelledby="result-charts-title">
-        <h2 className="result-section__title" id="result-charts-title">
-          六维知识表现
-        </h2>
-        <div className="result-charts">
-          <PopulationComparison key={report.id} roleId={report.roleId} dimensions={dimensions} />
-          <DimensionBars dimensions={dimensions} />
-        </div>
+        <PopulationComparison key={report.id} roleId={report.roleId} dimensions={dimensions} />
       </section>
 
       <section className="result-section" aria-labelledby="result-weak-title">
@@ -222,9 +210,6 @@ export function ResultPage({ attemptId, onOpenHistory, onOpenWrongbook, topNav }
             })}
           </ol>
         )}
-        <p className="result-hint">
-          排序依据：后端按未舍入维度分从低到高排列，并列时按固定维度顺序；第 3 名后的同分项会一并列出，因此条目可能多于三项。排序只描述本次测评结果，不代表学习效果或所需时间。
-        </p>
       </section>
 
       <LearningRecommendations
@@ -261,7 +246,6 @@ export function ResultPage({ attemptId, onOpenHistory, onOpenWrongbook, topNav }
             </tbody>
           </table>
         </div>
-        <p className="result-table-hint">表格可左右滑动查看完整列</p>
       </section>
 
       {(onOpenWrongbook || onOpenHistory) && (

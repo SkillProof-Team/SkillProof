@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { apiRequest } from '../../api'
 import type { ReportDimension } from '../../types/report'
 import { DIMENSION_ORDER, scoreText } from '../../lib/reportUtils'
+import { DimensionBars } from './DimensionBars'
 import { RadarChart } from './RadarChart'
 
 type Population = {
@@ -35,21 +36,27 @@ export function PopulationComparison({ roleId, dimensions }: {
     return () => controller.abort()
   }, [roleId, reload])
   const data = state?.roleId === roleId ? state.data : undefined
-  return <div className="result-population">
-    <div className="result-population__toolbar">
+  return <div className="result-profile">
+    <div className="result-profile__header">
+      <h2 className="result-section__title" id="result-charts-title">六维知识表现</h2>
       <button type="button" className="result-compare-toggle" aria-pressed={compare}
         onClick={() => setCompare(!compare)}>{compare ? '切换为个人画像' : '切换为群体对比'}</button>
     </div>
-    <RadarChart dimensions={dimensions} reference={compare && data ? data.vector : undefined} />
+    <div className="result-charts">
+      <RadarChart dimensions={dimensions} reference={compare && data ? data.vector : undefined} showCaption={false} />
+      <DimensionBars dimensions={dimensions} />
+    </div>
+    <p className="result-profile__note">维度分 = 该维度答对题数 ÷ 题数 × 100</p>
     {compare && !data && (state?.roleId === roleId && state.error
       ? <p role="alert">{state.error} <button onClick={() => { setState(undefined); setReload(reload + 1) }}>重试</button></p>
       : <p role="status">正在加载同岗位群体参考…</p>)}
-    {compare && data && <>
+    {compare && data && <div className="result-profile__comparison">
+      <p>紫色实线指个人得分，橙色虚线指同岗位群体参考。</p>
       <p>有效样本数：{data.sampleCount}。{data.source === 'preset' ? '预设基准（暂无有效用户）'
         : data.source === 'weighted' ? `含预设权重的群体参考值（虚拟样本权重 ${data.weight}）` : '仅由真实样本计算的均值'}。</p>
-      <p>紫色实线为本次个人结果，橙色虚线为同岗位群体参考。每名用户仅计入最新有效结果，群体包含本人。差值不代表岗位胜任力。</p>
+      {data.sampleCount > 0 && <p>每人计入最新一次有效结果，本人也参与统计。</p>}
       <div className="result-table-wrap"><table className="result-table">
-        <caption>个人与同岗位群体六维对比</caption>
+        <caption className="result-visually-hidden">个人与同岗位群体六维对比</caption>
         <thead><tr><th>维度</th><th>个人得分</th><th>群体参考</th><th>差值（个人减群体）</th></tr></thead>
         <tbody>{dimensions.map((d) => {
           const delta = d.score - data.vector[d.id]
@@ -57,6 +64,6 @@ export function PopulationComparison({ roleId, dimensions }: {
             <td>{scoreText(data.vector[d.id])}</td><td>{delta > 0 ? '+' : ''}{scoreText(delta)}</td></tr>
         })}</tbody>
       </table></div>
-    </>}
+    </div>}
   </div>
 }

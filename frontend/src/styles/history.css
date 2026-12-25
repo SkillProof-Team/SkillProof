@@ -333,6 +333,17 @@
   overflow-wrap: anywhere;
 }
 
+.history-item__version summary {
+  width: fit-content;
+  padding: 5px 0;
+  color: var(--history-accent);
+  cursor: pointer;
+}
+
+.history-item__version p {
+  margin: 4px 0 0;
+}
+
 .history-item__warning {
   margin: 0;
   padding: 8px 12px;
@@ -428,8 +439,8 @@
 
 .history-compare__charts {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 20px;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: 16px;
   align-items: center;
 }
 
@@ -443,7 +454,6 @@
 
 .history-compare__table {
   width: 100%;
-  min-width: 420px;
   border-collapse: collapse;
   font-size: 14px;
 }
@@ -474,13 +484,6 @@
   border-bottom: none;
 }
 
-.history-compare__table-hint {
-  display: none;
-  margin: 0;
-  font-size: 12px;
-  color: var(--history-muted);
-}
-
 .history-delta {
   font-weight: 600;
 }
@@ -505,31 +508,16 @@
   color: var(--history-warning);
 }
 
-.history-compare__notice {
-  margin: 0;
-  padding: 12px 16px;
-  border-left: 3px solid var(--history-accent);
-  border-radius: 8px;
-  background: var(--history-surface-soft);
-  font-size: 13px;
-  line-height: 1.6;
-  color: var(--history-muted);
-}
-
 /* ---------- 对比雷达图 ---------- */
 
 .compare-radar {
   margin: 0;
-  padding: 12px;
-  border: 1px solid var(--history-border);
-  border-radius: 12px;
-  background: var(--history-surface);
 }
 
 .compare-radar__svg {
   display: block;
   width: 100%;
-  max-width: 420px;
+  max-width: 275px;
   height: auto;
   margin: 0 auto;
 }
@@ -547,7 +535,7 @@
 
 .compare-radar__label {
   fill: var(--history-muted);
-  font-size: 12px;
+  font-size: 15px;
 }
 
 .compare-radar__area {
@@ -578,6 +566,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
+  justify-content: center;
   gap: 6px 16px;
   margin-top: 10px;
   font-size: 12px;
@@ -684,7 +673,15 @@
     font-size: 22px;
   }
 
-  .history-compare__table-hint {
-    display: block;
+}
+
+@media (max-width: 680px) {
+  .history-compare__charts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .history-compare__table th,
+  .history-compare__table td {
+    padding: 8px 6px;
   }
 }
