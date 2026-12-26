@@ -28,6 +28,7 @@ interface PersonalHomePageProps {
   onOpenReport: (id: string) => void
   onOpenHistory: () => void
   onOpenWrongbook: () => void
+  onOpenWrongQuestion: (id: string) => void
   onRetest?: (roleId: string) => Promise<void>
 }
 
@@ -160,6 +161,7 @@ export default function PersonalHomePage({
   onOpenReport,
   onOpenHistory,
   onOpenWrongbook,
+  onOpenWrongQuestion,
   onRetest,
 }: PersonalHomePageProps) {
   const [result, setResult] = useState<HistoryLoadResult | null>(null)
@@ -774,7 +776,7 @@ export default function PersonalHomePage({
                             <button
                               type="button"
                               className="home-wrong-item"
-                              onClick={onOpenWrongbook}
+                              onClick={() => onOpenWrongQuestion(item.id)}
                             >
                               <div className="home-wrong-meta">
                                 <span className="home-wrong-dim">{item.dimensionName}</span>

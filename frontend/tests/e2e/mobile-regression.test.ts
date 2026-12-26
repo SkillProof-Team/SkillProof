@@ -49,6 +49,13 @@ test.describe('移动端关键流程回归', () => {
       await goToQuestion(page, 1)
       await expect(currentSection.locator(`fieldset input[value="${firstValue}"]`)).toBeChecked()
 
+      await goToQuestion(page, 8)
+      await expect(currentSection.getByRole('heading')).toBeInViewport()
+      await page.getByRole('button', { name: '提交测评' }).click()
+      await expect(page.getByRole('alert')).toContainText('请先完成第 2 题')
+      await expect(page.getByRole('alert')).toBeInViewport()
+      await expect(currentSection.getByRole('heading')).toBeInViewport()
+
       // 完成全部 18 题并提交，验证能力画像与无横向溢出
       await completeAllQuestionsAndSubmit(page)
       await expect(page.getByRole('heading', { name: '前端开发 · 能力画像' })).toBeVisible()
@@ -69,11 +76,14 @@ test.describe('移动端关键流程回归', () => {
       await expectNoHorizontalOverflow(page)
 
       const listRegion = page.getByRole('region', { name: '错题列表' })
-      await listRegion.locator('button.wb-record').first().click()
+      const record = listRegion.locator('button.wb-record').last()
+      const stem = await record.locator('strong').innerText()
+      await record.click()
 
       const detailRegion = page.getByRole('region', { name: '错题详情' })
       const mobileBack = page.getByRole('button', { name: '← 返回列表' })
-      await expect(mobileBack).toBeVisible()
+      await expect(detailRegion.getByRole('heading', { name: stem })).toBeInViewport()
+      await expect(mobileBack).toBeInViewport()
       await expect(detailRegion.getByRole('heading', { name: '答案解析' })).toBeVisible()
 
       await detailRegion.getByRole('button', { name: '标记为已掌握' }).click()

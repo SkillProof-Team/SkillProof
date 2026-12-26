@@ -139,6 +139,46 @@ test('shows login notice when directly visiting a protected route while signed o
   expect(status.textContent).toBe('请先登录')
 })
 
+test('opens the selected home card and drops its detail if another tab switches accounts', async () => {
+  const prefix = '/SkillProof'
+  const api = `${prefix}/api`
+  vi.stubEnv('BASE_URL', `${prefix}/`)
+  window.history.replaceState(null, '', `${prefix}/`)
+  const latest = submittedAttempt()
+  const item = {
+    id: 'wrong-one', attemptId: latest.id, roleId: latest.roleId, roleName: latest.roleName,
+    questionId: 'question-one', dimension: 'database', dimensionName: '数据库', topicId: 'database.transaction',
+    topic: '事务', stem: '事务失败后如何恢复？', type: 'single', questionVersion: 1,
+    collectedAt: latest.createdAt, mastered: false, masteryUpdatedAt: null, practiceCount: 0, lastPractice: null,
+  }
+  let switched = false
+  const fetchMock = stubFetch().mockImplementation(async (url) => {
+    if (url === `${api}/auth/me`) return Response.json(switched
+      ? { ...session, user: { ...session.user, id: 'user-2', name: '另一用户' } }
+      : session)
+    if (url === `${api}/attempts/history`) return Response.json({ items: [latest] })
+    if (url === `${api}/wrong-questions?status=review&limit=20&offset=0`) return Response.json(switched
+      ? emptyWrongList
+      : { ...emptyWrongList, items: [item], total: 1, counts: { all: 1, review: 1, mastered: 0 } })
+    if (url === `${api}/wrong-questions/${item.id}`) return Response.json({
+      ...item, originalAnswer: ['A'], practices: [],
+      question: { stem: item.stem, type: item.type, options: [], correct: ['B'], explanation: '回滚事务', sources: [] },
+    })
+    throw new Error(`Unexpected request: ${url}`)
+  })
+  render(<App />)
+  fireEvent.click(await screen.findByRole('button', { name: /事务失败后如何恢复/ }))
+  expect(window.location.pathname).toBe(`${prefix}/wrongbook`)
+  expect(await screen.findByRole('heading', { name: item.stem })).toBeTruthy()
+  expect(screen.getByRole('button', { name: /事务失败后如何恢复/ }).getAttribute('aria-pressed')).toBe('true')
+
+  switched = true
+  fireEvent.focus(window)
+  expect(await screen.findByText('还没有收集到错题')).toBeTruthy()
+  expect(screen.queryByRole('heading', { name: item.stem })).toBeNull()
+  expect(fetchMock.mock.calls.filter(([url]) => url === `${api}/wrong-questions/${item.id}`)).toHaveLength(1)
+})
+
 test('retries the summary and opens the latest submitted report, history, wrongbook and pending attempt', async () => {
   const prefix = '/SkillProof'
   const api = `${prefix}/api`

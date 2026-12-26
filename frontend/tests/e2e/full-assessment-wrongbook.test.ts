@@ -74,10 +74,22 @@ test.describe('桌面端完整测评与错题闭环回归', () => {
       await filters.getByRole('button', { name: '清除筛选' }).click()
       await expect(wrongListRegion.getByRole('status')).toContainText(`共${wrongCount}条`)
 
-      const firstRecord = wrongListRegion.locator('button.wb-record').first()
-      await firstRecord.click()
-
+      const records = wrongListRegion.locator('button.wb-record')
       const detailRegion = page.getByRole('region', { name: '错题详情' })
+      // 长列表选题时详情留在视口内，滚动详情和换题均不影响列表位置。
+      const last = records.last()
+      await last.scrollIntoViewIfNeeded()
+      const listTop = await wrongListRegion.evaluate((el) => el.scrollTop)
+      expect(listTop).toBeGreaterThan(0)
+      await last.click()
+      await expect(detailRegion.getByRole('heading', { name: await last.locator('strong').innerText() })).toBeInViewport()
+      await detailRegion.getByRole('button', { name: '重练这道题' }).scrollIntoViewIfNeeded()
+      expect(await wrongListRegion.evaluate((el) => el.scrollTop)).toBe(listTop)
+      const previous = records.nth(wrongCount - 2)
+      await previous.click()
+      await expect(detailRegion.getByRole('heading', { name: await previous.locator('strong').innerText() })).toBeInViewport()
+      expect(await wrongListRegion.evaluate((el) => el.scrollTop)).toBe(listTop)
+
       await expect(detailRegion.getByRole('heading', { name: '答案解析' })).toBeVisible()
       await expect(detailRegion.getByText('待复习', { exact: true })).toBeVisible()
 
@@ -100,6 +112,8 @@ test.describe('桌面端完整测评与错题闭环回归', () => {
       await expect(detailRegion.getByRole('status')).toContainText('本次重练回答正确')
       await expect(detailRegion.getByRole('status')).toContainText('已重练1次')
       await expect(detailRegion.getByText('重练记录（1 次）')).toBeVisible()
+      await expect(previous).toContainText('重练1次')
+      expect(await wrongListRegion.evaluate((el) => el.scrollTop)).toBe(listTop)
 
       // 重练答对不自动变更掌握状态，手动标记为已掌握并验证刷新持久化
       await expect(detailRegion.getByText('待复习', { exact: true })).toBeVisible()

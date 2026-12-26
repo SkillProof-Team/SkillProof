@@ -74,6 +74,27 @@ test.describe('移动端个人首页与全站导航回归', () => {
       await expect(page.getByRole('heading', { name: '最近测评记录' })).toBeVisible()
       await expectNoHorizontalOverflow(page)
 
+      // 具体卡片打开对应题，普通入口仍打开列表。
+      const card = page.locator('.home-wrong-item').nth(1)
+      const stem = await card.locator('.home-wrong-stem').innerText()
+      await card.click()
+      const detail = page.getByRole('region', { name: '错题详情' })
+      await expect(detail.getByRole('heading', { name: stem })).toBeInViewport()
+      await page.getByRole('button', { name: '← 返回列表' }).click()
+      await expect(page.getByRole('region', { name: '错题列表' })).toBeVisible()
+      await page.reload()
+      await expect(page.locator('.wb-record').first()).toBeVisible()
+      await expect(detail).toBeHidden()
+      const viewport = page.viewportSize()!
+      await page.setViewportSize({ width: 320, height: 640 })
+      await topNav.getByRole('button', { name: '个人首页' }).click()
+      await page.getByRole('button', { name: /进入错题本/ }).click()
+      await expect(page.locator('.wb-record').first()).toBeVisible()
+      await expect(page.getByRole('heading', { name: '错题本', exact: true })).toBeInViewport()
+      expect(await page.evaluate(() => window.scrollY)).toBe(0)
+      await expect(detail).toBeHidden()
+      await page.setViewportSize(viewport)
+
       await topNav.getByRole('button', { name: '历史测评记录' }).click()
       await expect(page).toHaveURL(/\/history$/)
       await expectNoHorizontalOverflow(page)

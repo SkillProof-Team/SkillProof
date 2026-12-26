@@ -87,6 +87,14 @@
 .wb-filters select { text-overflow: ellipsis; }
 .wb-filters label { grid-template-columns: minmax(0, 1fr); }
 .wb-statuses button { white-space: nowrap; }
+@media (width > 760px) {
+  .wb-index, .wb-detail {
+    max-height: 72dvh;
+    overflow-y: auto;
+    scrollbar-gutter: stable;
+  }
+  .wb-index { padding: 6px; margin: -6px; }
+}
 @media (max-width: 760px) {
   .wrongbook-page { padding: 20px 16px 48px; }
   .wrongbook-header h1 { font-size: 28px; }
@@ -98,7 +106,7 @@
   .wb-filters { gap: 12px; }
   .wb-filters label { min-width: 0; flex-basis: calc(50% - 12px); }
   .wb-filters label:nth-child(3) { flex-basis: 100%; }
-  .wb-detail { display: none; padding: 18px; }
+  .wb-detail { display: none; padding: 18px; scroll-margin-top: 52px; }
   .wrongbook-page--detail .wb-detail { display: block; }
   .wrongbook-page--detail .wb-index { display: none; }
   .wrongbook-page .wb-mobile-back { display: block; }

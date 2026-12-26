@@ -237,6 +237,12 @@ function AssessmentContent({ attemptId, onResult, onBack, registerNavigationGuar
     applyAnswerChange(question.id, nextChoice)
   }
 
+  function jumpToQuestion(position: number) {
+    setCurrent(position)
+    // 窄屏的答题卡在题目下方。重复点击同一题或再次漏答提交时，也要回到题目和提示处。
+    if (window.innerWidth <= 860) window.scrollTo({ top: 0 })
+  }
+
   function clearCurrentQuestion() {
     if (!question || locked) return
     applyAnswerChange(question.id, [])
@@ -384,7 +390,7 @@ function AssessmentContent({ attemptId, onResult, onBack, registerNavigationGuar
       return
     }
     if (missingNumbers.length > 0) {
-      setCurrent(missingNumbers[0] - 1)
+      jumpToQuestion(missingNumbers[0] - 1)
       setShowMissingPrompt(true)
       setError('')
       return
@@ -702,7 +708,7 @@ function AssessmentContent({ attemptId, onResult, onBack, registerNavigationGuar
                     type="button"
                     key={num}
                     className="assessment-jump-chip"
-                    onClick={() => setCurrent(num - 1)}
+                    onClick={() => jumpToQuestion(num - 1)}
                   >
                     第 {num} 题
                   </button>
@@ -799,7 +805,7 @@ function AssessmentContent({ attemptId, onResult, onBack, registerNavigationGuar
                     type="button"
                     className="assessment-btn-nav"
                     disabled={loading || !question || index === 0}
-                    onClick={() => setCurrent(index - 1)}
+                    onClick={() => jumpToQuestion(index - 1)}
                   >
                     上一题
                   </button>
@@ -807,7 +813,7 @@ function AssessmentContent({ attemptId, onResult, onBack, registerNavigationGuar
                     type="button"
                     className="assessment-btn-nav"
                     disabled={loading || !question || index === total - 1}
-                    onClick={() => setCurrent(index + 1)}
+                    onClick={() => jumpToQuestion(index + 1)}
                   >
                     下一题
                   </button>
@@ -853,7 +859,7 @@ function AssessmentContent({ attemptId, onResult, onBack, registerNavigationGuar
                           className={className}
                           aria-label={`第 ${position + 1} 题，${done ? '已作答' : '未作答'}${flagged ? '，标记不确定' : ''}${hasConflict ? '，存在冲突' : ''}`}
                           aria-current={position === index ? 'step' : undefined}
-                          onClick={() => setCurrent(position)}
+                          onClick={() => jumpToQuestion(position)}
                         >
                           {position + 1}
                           {flagged && <span className="assessment-star" aria-hidden="true">★</span>}
