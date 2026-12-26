@@ -1,0 +1,14 @@
+{
+  "required_tests": [
+    "frontend/tests/AppHome.test.tsx > opens the selected home card and drops its detail if another tab switches accounts",
+    "frontend/tests/Assessment.test.tsx > Assessment page > brings the question and missing-answer prompt back into view on narrow screens",
+    "frontend/tests/HistoryPage.test.tsx > HistoryPage > clears the previous comparison and lets users select records for another role",
+    "frontend/tests/HistoryPage.test.tsx > HistoryPage > drops the comparison when filtering by status, even if the result is empty",
+    "frontend/tests/ResultPage.test.tsx > opens each report at the top but keeps the reading position on the same report",
+    "frontend/tests/WrongbookPage.test.tsx > WrongbookPage > a delayed mastery save cannot replace the next question or its report",
+    "frontend/tests/e2e/full-assessment-wrongbook.test.ts > desktop > 桌面端完整测评与错题闭环回归 > 完整18题作答提交、能力画像、作答复盘、错题重练与掌握状态",
+    "frontend/tests/e2e/mobile-home-navigation.test.ts > mobile > 移动端个人首页与全站导航回归 > 移动端首页状态流转、统一导航切换与布局无横向溢出",
+    "frontend/tests/e2e/mobile-regression.test.ts > mobile > 移动端关键流程回归 > 移动端注册、选岗、自动保存刷新续答、18题提交、复盘、错题本与历史页",
+    "frontend/tests/e2e/retake-history.test.ts > desktop > 桌面端同岗位复测与历史对比回归 > 同岗位再次测评及历史结果对比"
+  ]
+}

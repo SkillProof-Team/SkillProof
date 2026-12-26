@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { AttemptReview, type AttemptReviewHandle } from '../../components/reports/AttemptReview'
 import { PopulationComparison } from '../../components/reports/PopulationComparison'
 import { LearningRecommendations } from '../../components/reports/LearningRecommendations'
@@ -43,6 +43,10 @@ export function ResultPage({ attemptId, onOpenHistory, onOpenWrongbook, topNav }
   const [state, setState] = useState<PageState>({ status: 'loading' })
   const [reloadToken, setReloadToken] = useState(0)
   const attemptReviewRef = useRef<AttemptReviewHandle>(null)
+
+  useLayoutEffect(() => {
+    document.documentElement.scrollTop = 0
+  }, [attemptId])
 
   useEffect(() => {
     const controller = new AbortController()

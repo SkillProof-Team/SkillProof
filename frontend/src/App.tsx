@@ -50,6 +50,7 @@ function AppRoutes() {
   const [accountError, setAccountError] = useState('')
   const [assessmentError, setAssessmentError] = useState('')
   const [selectedRoleId, setSelectedRoleId] = useState<string | null>(null)
+  const [initialWrongId, setInitialWrongId] = useState<string | null>(null)
   const [isStarting, setIsStarting] = useState(false)
   const creationRequest = useRef<AbortController | null>(null)
   const navigationGuard = useRef<(() => boolean) | null>(null)
@@ -67,6 +68,7 @@ function AppRoutes() {
     setCsrfToken(null)
     setUser(null)
     setSelectedRoleId(null)
+    setInitialWrongId(null)
     setAssessmentError('')
     setMessage(notice)
     setAccountError('')
@@ -98,6 +100,7 @@ function AppRoutes() {
         const nextUrl = withBasePath(nextPath)
         if (window.location.pathname !== nextUrl) window.history.replaceState(window.history.state, '', nextUrl)
       }
+      setInitialWrongId(null)
       setPath(nextPath)
     }
 
@@ -152,6 +155,7 @@ function AppRoutes() {
         .then((data) => {
           if (request.signal.aborted) return
           setCsrfToken(data.csrfToken)
+          if (userId !== data.user.id) setInitialWrongId(null)
           setUser(data.user)
           setAccountError('')
         })
@@ -178,15 +182,16 @@ function AppRoutes() {
     if (window.location.pathname !== pageUrl) window.history.replaceState(window.history.state, '', pageUrl)
   }, [page, isCheckingSession, sessionError])
 
-  function navigate(next: string, replace = false) {
+  function navigate(next: string, options: { replace?: boolean; wrongQuestionId?: string } = {}) {
     if (navigationGuard.current && !navigationGuard.current()) return
-    if (replace) {
+    if (options.replace) {
       window.history.replaceState({ skillproofIndex: historyIndex.current }, '', withBasePath(next))
     } else {
       historyIndex.current += 1
       window.history.pushState({ skillproofIndex: historyIndex.current }, '', withBasePath(next))
     }
     if (next !== path) cancelAttemptCreation()
+    setInitialWrongId(options.wrongQuestionId ?? null)
     setPath(next)
   }
 
@@ -334,6 +339,7 @@ function AppRoutes() {
           onOpenReport={(id) => navigate(`/reports/${encodeURIComponent(id)}`)}
           onOpenHistory={() => navigate('/history')}
           onOpenWrongbook={() => navigate('/wrongbook')}
+          onOpenWrongQuestion={(wrongQuestionId) => navigate('/wrongbook', { wrongQuestionId })}
           onRetest={startRetest}
         />
       )
@@ -342,6 +348,7 @@ function AppRoutes() {
       return (
         <WrongbookPage
           key={user.id}
+          initialQuestionId={initialWrongId}
           onBack={() => navigate('/jobs')}
           onOpenReport={(id) => navigate(`/reports/${encodeURIComponent(id)}`)}
           topNav={sharedTopNav}
@@ -363,7 +370,7 @@ function AppRoutes() {
     const attemptMatch = ATTEMPT_PATH.exec(page)
     if (attemptMatch) {
       return <Assessment key={`${user.id}:${attemptMatch[1]}`} attemptId={attemptMatch[1]}
-        onResult={(id) => navigate(`/reports/${encodeURIComponent(id)}`, true)}
+        onResult={(id) => navigate(`/reports/${encodeURIComponent(id)}`, { replace: true })}
         onBack={() => navigate('/jobs')} registerNavigationGuard={registerNavigationGuard} />
     }
     const reportMatch = REPORT_PATH.exec(page)

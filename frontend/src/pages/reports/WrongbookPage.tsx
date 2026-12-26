@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import TopNav, { type SharedTopNavConfig } from '../../components/TopNav'
 import {
@@ -12,19 +12,34 @@ const STATUS_LABELS: Record<WrongStatus, string> = { review: '待复习', master
 const dateText = (value: string) => new Date(value).toLocaleString('zh-CN', { hour12: false })
 const messageOf = (error: unknown) => error instanceof Error ? error.message : '操作失败，请稍后重试'
 
-export function WrongbookPage({ onBack, onOpenReport, topNav }: {
+export function WrongbookPage({ onBack, onOpenReport, topNav, initialQuestionId = null }: {
   onBack: () => void; onOpenReport: (id: string) => void; topNav?: SharedTopNavConfig
+  initialQuestionId?: string | null
 }) {
   const [query, setQuery] = useState(INITIAL_QUERY)
   const [data, setData] = useState<WrongList | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [revision, setRevision] = useState(0)
-  const [selectedId, setSelectedId] = useState<string | null>(null)
+  const [selectedId, setSelectedId] = useState(initialQuestionId)
   const [detail, setDetail] = useState<WrongDetail | null>(null)
-  const [detailLoading, setDetailLoading] = useState(false)
+  const [detailLoading, setDetailLoading] = useState(Boolean(initialQuestionId))
   const [detailError, setDetailError] = useState('')
   const [detailRevision, setDetailRevision] = useState(0)
+  const detailPanel = useRef<HTMLElement>(null)
+
+  // 从首页下方进入列表时，不沿用首页的滚动位置。
+  useLayoutEffect(() => {
+    document.documentElement.scrollTop = 0
+  }, [])
+
+  useLayoutEffect(() => {
+    const panel = detailPanel.current
+    if (!panel || !selectedId || detailLoading) return
+    panel.scrollTop = 0
+    // 手机上的详情可能比整个屏幕还长，必须对齐开头才能看到题干。
+    panel.scrollIntoView?.({ block: window.innerWidth <= 760 ? 'start' : 'nearest' })
+  }, [selectedId, detailLoading])
 
   useEffect(() => {
     const controller = new AbortController()
@@ -71,8 +86,9 @@ export function WrongbookPage({ onBack, onOpenReport, topNav }: {
   }
 
   function refreshList() {
+    // 重练或更新掌握状态时保留当前列表，避免刷新期间滚动位置被重置。
+    if (!data || error) setLoading(true)
     setError('')
-    setLoading(true)
     setRevision((value) => value + 1)
   }
 
@@ -134,8 +150,8 @@ export function WrongbookPage({ onBack, onOpenReport, topNav }: {
             <button type="button" disabled={loading || query.offset + data.limit >= data.total} onClick={() => changeQuery({ offset: query.offset + data.limit })}>下一页</button>
           </nav>}
         </section>
-        {selectedId && <button type="button" className="wb-link wb-mobile-back" onClick={() => { setSelectedId(null); setDetail(null) }}>← 返回列表</button>}
-        <section className="wb-detail" hidden={!selectedId && (loading || !!error || !data?.items.length)} aria-label="错题详情" aria-busy={detailLoading}>
+        {selectedId && <button type="button" className="wb-link wb-mobile-back" onClick={() => { setSelectedId(null); setDetail(null); setDetailLoading(false) }}>← 返回列表</button>}
+        <section ref={detailPanel} className="wb-detail" hidden={!selectedId && (loading || !!error || !data?.items.length)} aria-label="错题详情" aria-busy={detailLoading}>
           {!selectedId && !!data?.items.length && <div className="wb-empty"><h2>选择一道错题</h2></div>}
           {selectedId && detailLoading && <p role="status">正在加载题目…</p>}
           {selectedId && detailError && <div role="alert"><p>{detailError}</p><button type="button" onClick={() => selectedId && selectQuestion(selectedId)}>重试</button></div>}
