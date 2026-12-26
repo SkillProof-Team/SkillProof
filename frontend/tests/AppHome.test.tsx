@@ -139,7 +139,7 @@ test('shows login notice when directly visiting a protected route while signed o
   expect(status.textContent).toBe('请先登录')
 })
 
-test('opens the selected home card and drops its detail if another tab switches accounts', async () => {
+function stubHomeWrongQuestion() {
   const prefix = '/SkillProof'
   const api = `${prefix}/api`
   vi.stubEnv('BASE_URL', `${prefix}/`)
@@ -166,16 +166,39 @@ test('opens the selected home card and drops its detail if another tab switches 
     })
     throw new Error(`Unexpected request: ${url}`)
   })
+  return { item, prefix, api, fetchMock, switchAccount: () => { switched = true } }
+}
+
+test('restores the current wrong question on reload and forgets it when leaving the detail', async () => {
+  const { item } = stubHomeWrongQuestion()
+  const home = render(<App />)
+  fireEvent.click(await screen.findByRole('button', { name: /事务失败后如何恢复/ }))
+  await screen.findByRole('heading', { name: item.stem })
+  home.unmount()
+
+  const reopened = render(<App />)
+  expect(await screen.findByRole('heading', { name: item.stem })).toBeTruthy()
+  fireEvent.click(screen.getByRole('button', { name: '← 返回列表' }))
+  reopened.unmount()
   render(<App />)
+  expect(await screen.findByRole('heading', { name: '选择一道错题' })).toBeTruthy()
+})
+
+test('opens the selected home card and drops its detail if another tab switches accounts', async () => {
+  const { item, prefix, api, fetchMock, switchAccount } = stubHomeWrongQuestion()
+  const home = render(<App />)
   fireEvent.click(await screen.findByRole('button', { name: /事务失败后如何恢复/ }))
   expect(window.location.pathname).toBe(`${prefix}/wrongbook`)
   expect(await screen.findByRole('heading', { name: item.stem })).toBeTruthy()
   expect(screen.getByRole('button', { name: /事务失败后如何恢复/ }).getAttribute('aria-pressed')).toBe('true')
 
-  switched = true
+  switchAccount()
   fireEvent.focus(window)
   expect(await screen.findByText('还没有收集到错题')).toBeTruthy()
   expect(screen.queryByRole('heading', { name: item.stem })).toBeNull()
+  home.unmount()
+  render(<App />)
+  expect(await screen.findByText('还没有收集到错题')).toBeTruthy()
   expect(fetchMock.mock.calls.filter(([url]) => url === `${api}/wrong-questions/${item.id}`)).toHaveLength(1)
 })
 

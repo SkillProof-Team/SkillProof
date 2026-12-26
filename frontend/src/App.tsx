@@ -12,6 +12,7 @@ import { WrongbookPage } from './pages/reports/WrongbookPage'
 import SiteFooter from './components/SiteFooter'
 import PersonalHomePage from './pages/home/PersonalHomePage'
 import { stripBasePath, withBasePath } from './lib/basePath'
+import type { WrongQuery } from './lib/wrongbookApi'
 import './styles/app-shell.css'
 
 const ATTEMPT_PATH = /^\/attempts\/([^/]+)\/?$/
@@ -50,7 +51,6 @@ function AppRoutes() {
   const [accountError, setAccountError] = useState('')
   const [assessmentError, setAssessmentError] = useState('')
   const [selectedRoleId, setSelectedRoleId] = useState<string | null>(null)
-  const [initialWrongId, setInitialWrongId] = useState<string | null>(null)
   const [isStarting, setIsStarting] = useState(false)
   const creationRequest = useRef<AbortController | null>(null)
   const navigationGuard = useRef<(() => boolean) | null>(null)
@@ -68,7 +68,6 @@ function AppRoutes() {
     setCsrfToken(null)
     setUser(null)
     setSelectedRoleId(null)
-    setInitialWrongId(null)
     setAssessmentError('')
     setMessage(notice)
     setAccountError('')
@@ -100,7 +99,6 @@ function AppRoutes() {
         const nextUrl = withBasePath(nextPath)
         if (window.location.pathname !== nextUrl) window.history.replaceState(window.history.state, '', nextUrl)
       }
-      setInitialWrongId(null)
       setPath(nextPath)
     }
 
@@ -142,6 +140,13 @@ function AppRoutes() {
 
   const userId = user?.id
 
+  // 只更新当前历史记录，切题不会增加后退次数。保留答题页离开保护使用的索引。
+  const rememberWrongQuestion = useCallback((id: string | null, query: WrongQuery) => {
+    const state = window.history.state
+    if (!id && !state?.wrongQuestion) return
+    window.history.replaceState({ ...state, wrongQuestion: id ? { userId, id, query } : null }, '')
+  }, [userId])
+
   useEffect(() => {
     if (!userId) return
     let controller: AbortController | undefined
@@ -155,7 +160,6 @@ function AppRoutes() {
         .then((data) => {
           if (request.signal.aborted) return
           setCsrfToken(data.csrfToken)
-          if (userId !== data.user.id) setInitialWrongId(null)
           setUser(data.user)
           setAccountError('')
         })
@@ -188,10 +192,10 @@ function AppRoutes() {
       window.history.replaceState({ skillproofIndex: historyIndex.current }, '', withBasePath(next))
     } else {
       historyIndex.current += 1
-      window.history.pushState({ skillproofIndex: historyIndex.current }, '', withBasePath(next))
+      const wrongQuestion = options.wrongQuestionId ? { userId, id: options.wrongQuestionId } : null
+      window.history.pushState({ skillproofIndex: historyIndex.current, wrongQuestion }, '', withBasePath(next))
     }
     if (next !== path) cancelAttemptCreation()
-    setInitialWrongId(options.wrongQuestionId ?? null)
     setPath(next)
   }
 
@@ -345,10 +349,14 @@ function AppRoutes() {
       )
     }
     if (WRONGBOOK_PATH.test(page)) {
+      const saved = window.history.state?.wrongQuestion
+      const selection = saved?.userId === user.id && typeof saved.id === 'string' ? saved : null
       return (
         <WrongbookPage
           key={user.id}
-          initialQuestionId={initialWrongId}
+          initialQuestionId={selection?.id}
+          initialQuery={selection?.query}
+          onSelectionChange={rememberWrongQuestion}
           onBack={() => navigate('/jobs')}
           onOpenReport={(id) => navigate(`/reports/${encodeURIComponent(id)}`)}
           topNav={sharedTopNav}

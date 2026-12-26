@@ -37,12 +37,39 @@ test.describe('移动端关键流程回归', () => {
       const firstInput = currentSection.locator('fieldset input').nth(0)
       const firstValue = await firstInput.getAttribute('value')
       expect(firstValue).toBeTruthy()
-      const firstSave = page.waitForResponse(
-        (resp) => resp.url().includes(`/api/attempts/${attemptId}/answers`) && resp.request().method() === 'PUT',
-      )
-      await firstInput.check()
-      expect((await firstSave).status()).toBe(200)
-      await expect(page.getByText(/已自动保存/)).toBeVisible()
+      await test.step('窄屏出现多端冲突时，切题和重复点击题号均可看到题干', async () => {
+        const other = await page.context().newPage()
+        try {
+          await other.setViewportSize({ width: 320, height: 640 })
+          await other.goto(page.url())
+          const question = other.getByRole('region', { name: '当前题目' })
+          await expect(question).toBeVisible()
+
+          // 第一页保存后，在仍持有旧版本的标签页给同一题选另一项。
+          const waitForSave = (tab: typeof page) => tab.waitForResponse(
+            (resp) => resp.url().includes(`/api/attempts/${attemptId}/answers`) && resp.request().method() === 'PUT',
+          )
+          const firstSave = waitForSave(page)
+          await firstInput.check()
+          expect((await firstSave).status()).toBe(200)
+          await expect(page.getByText(/已自动保存/)).toBeVisible()
+          const conflict = waitForSave(other)
+          await question.locator('fieldset input').nth(1).check()
+          expect((await conflict).status()).toBe(409)
+          await expect(other.getByRole('alert')).toContainText('存在多端作答冲突')
+
+          const heading = question.getByRole('heading')
+          for (const number of [8, 8]) {
+            await goToQuestion(other, number)
+            await expect(heading).toBeInViewport({ ratio: 1 })
+            const bar = await other.getByRole('banner').boundingBox()
+            expect((await heading.boundingBox())!.y).toBeGreaterThanOrEqual(bar!.y + bar!.height)
+          }
+          await expect(other.getByRole('alert')).toContainText('存在多端作答冲突')
+        } finally {
+          await other.close()
+        }
+      })
 
       await page.reload()
       await expect(page.getByText('已答 1 题')).toBeVisible()

@@ -140,6 +140,51 @@ describe('WrongbookPage', () => {
     expect(await screen.findByRole('button', { name: '标记为已掌握' })).not.toBeNull()
   })
 
+  test.each([
+    { mastered: false, action: '标记为已掌握' },
+    { mastered: true, action: '移回待复习' },
+  ])('prevents stale pagination while moving the last item via $action', async ({ mastered, action }) => {
+    const last = { ...wrongDetail(), mastered }
+    const items = Array.from({ length: 20 }, (_, index) => ({ ...last, id: `q-${index}`, stem: `原题${index}` }))
+    const firstPage = { ...listOf(last), total: 21, items, counts: { review: mastered ? 0 : 21, mastered: mastered ? 21 : 0, all: 21 } }
+    let finish!: (response: Response) => void
+    const refreshing = new Promise<Response>((resolve) => { finish = resolve })
+    const fetchMock = stubFetch()
+    if (mastered) fetchMock.mockResolvedValueOnce(Response.json({ ...firstPage, items: [], total: 0 }))
+    fetchMock.mockResolvedValueOnce(Response.json(firstPage))
+      .mockResolvedValueOnce(Response.json({ ...firstPage, offset: 20, items: [last] }))
+      .mockResolvedValueOnce(Response.json(last))
+      .mockResolvedValueOnce(Response.json({ ...last, mastered: !mastered }))
+      .mockReturnValueOnce(refreshing)
+    setCsrfToken('test-csrf-token')
+    renderPage()
+    if (mastered) fireEvent.click(await screen.findByRole('button', { name: '已掌握 21' }))
+    fireEvent.click(await screen.findByRole('button', { name: '下一页' }))
+    await selectFirstQuestion()
+    fireEvent.click(screen.getByRole('button', { name: action }))
+    await waitFor(() => expect(String(fetchMock.mock.calls.at(-1)?.[0])).toContain('offset=0'))
+    const next = screen.queryByRole('button', { name: '下一页' })
+    if (next) fireEvent.click(next)
+    finish(Response.json({ ...firstPage, total: 20 }))
+    expect(String(fetchMock.mock.calls.at(-1)?.[0])).toContain('offset=0')
+    expect(await screen.findByText('共20条')).not.toBeNull()
+    expect(screen.getByText('原题0')).not.toBeNull()
+    expect(screen.queryByRole('navigation', { name: '错题分页' })).toBeNull()
+  })
+
+  test('returns to the first page if a restored page no longer exists', async () => {
+    const item = wrongDetail()
+    const first = listOf(item)
+    const fetchMock = stubFetch()
+      .mockResolvedValueOnce(Response.json({ ...first, offset: 20, items: [] }))
+      .mockResolvedValueOnce(Response.json(first))
+    render(<WrongbookPage onBack={vi.fn()} onOpenReport={vi.fn()}
+      initialQuery={{ roleId: '', dimension: '', topicId: '', status: 'review', offset: 20 }} />)
+    expect(await screen.findByRole('button', { name: /事务失败时应该如何处理/ })).toBeTruthy()
+    expect(fetchMock.mock.calls.map(([url]) => new URL(String(url), 'http://localhost').searchParams.get('offset')))
+      .toEqual(['20', '0'])
+  })
+
   test('sends role, dimension and topic filters and clears the old detail', async () => {
     const item = wrongDetail()
     const fetchMock = stubFetch().mockImplementation(async (input) => Response.json(String(input).includes('?') ? listOf(item) : item))
