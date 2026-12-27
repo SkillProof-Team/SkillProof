@@ -43,3 +43,15 @@ test('highlights referenced SQL aliases but not ordinary phrases or status value
   expect([...container.querySelectorAll('code')].map(el => el.textContent))
     .toEqual(['users u', 'orders o', 'o.user_id = u.id'])
 })
+
+test('keeps the introductory colon outside JavaScript code', () => {
+  const stem = "给出的代码:console.log(12 + 'A') 的结果是什么？"
+  const { container } = render(<QuestionStem stem={stem} />)
+  expect(container.textContent).toBe(stem)
+  expect(container.querySelector('code')?.textContent).toBe("console.log(12 + 'A')")
+})
+
+test('keeps an extensionless Chinese path with git add', () => {
+  const { container } = render(<QuestionStem stem="执行 git add 文档 后，如何提交？" />)
+  expect(container.querySelector('code')?.textContent).toBe('git add 文档')
+})

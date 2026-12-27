@@ -25,8 +25,10 @@ const proseQuote = /“[^”]*”|‘[^’]*’/u
 // 路径含汉字和路径符号时，一并保留它前面的参数分隔空白。
 const pathCharacter = String.raw`[\w\p{Script=Han}./\\:~-]`
 const localizedPath = String.raw`[ \t\u00a0\u3000]+(?=${pathCharacter}*\p{Script=Han})(?=${pathCharacter}*[./\\])${pathCharacter}+`
-const preservedQuestionPart = new RegExp(`(${codeLiteral.source}|${proseQuote.source}|${localizedPath})`, 'u')
-const inlineQuestionPart = new RegExp(String.raw`((?:${codeLiteral.source}|${localizedPath}|[\x20-\x7e])+)`, 'u')
+// git add 后的纯中文路径也需要分隔空格，避免把“用于暂存”等说明当作路径。
+const gitPath = String.raw`(?<=\bgit[ \t]+add)[ \t]+(?!用于|暂存(?=[，。；？！]|$))\p{Script=Han}+(?=$|[，。；？！]|[ \t]+后)`
+const preservedQuestionPart = new RegExp(`(${codeLiteral.source}|${proseQuote.source}|${localizedPath}|${gitPath})`, 'u')
+const inlineQuestionPart = new RegExp(String.raw`((?:${codeLiteral.source}|${localizedPath}|${gitPath}|[\x20-\x7e])+)`, 'u')
 
 export function splitInlineQuestionText(line: string): string[] {
   return line.split(inlineQuestionPart)

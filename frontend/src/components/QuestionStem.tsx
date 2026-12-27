@@ -27,7 +27,8 @@ export function QuestionStem({ stem }: { stem: string }) {
   const parts = splitInlineQuestionText(firstLine)
   return <>
     {parts.map((part, index) => {
-      const fragment = part.trim()
+      // 中文题干引出代码时，半角冒号也属于正文。
+      const fragment = part.trim().replace(/^:\s*(?=\w)/, '')
       if (index % 2 === 0 || !isCode(fragment, fields, programmingContext) || isMathFragment(fragment, firstLine)) return part
       const start = part.indexOf(fragment)
       return <span key={index}>{part.slice(0, start)}<code className="stem-inline">{fragment}</code>{part.slice(start + fragment.length)}</span>

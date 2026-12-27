@@ -56,3 +56,10 @@ it('compacts math but leaves executable comparisons, assignments and SQL intact'
   expect(formatQuestionText('赋值 b = a')).toBe('赋值b = a')
   expect(formatQuestionText('SELECT id FROM users WHERE active = 1')).toBe('SELECT id FROM users WHERE active = 1')
 })
+
+it('preserves a bare Chinese git add argument without absorbing explanatory prose', () => {
+  expect(formatQuestionText('git add 会议记录')).toBe('git add 会议记录')
+  expect(formatQuestionText('git add 文档')).toBe('git add 文档')
+  expect(formatQuestionText('git add 用于暂存')).toBe('git add用于暂存')
+  expect(formatQuestionText('用 git add 暂存，然后提交')).toBe('用git add暂存，然后提交')
+})
