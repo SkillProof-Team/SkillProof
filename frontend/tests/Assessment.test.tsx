@@ -83,18 +83,18 @@ describe('Assessment page', () => {
     )
 
     expect(await screen.findByText('前端开发')).toBeTruthy()
-    expect(screen.getByText('已答 0 题')).toBeTruthy()
-    expect(screen.getByText('未答 2 题')).toBeTruthy()
+    expect(screen.getByText('已答0题')).toBeTruthy()
+    expect(screen.getByText('未答2题')).toBeTruthy()
     expect(screen.getByText('不确定')).toBeTruthy()
     expect(screen.getByRole<HTMLButtonElement>('button', { name: '已保存' }).disabled).toBe(true)
-    expect(screen.getByRole('button', { name: '第 1 题，未作答' }).getAttribute('aria-current')).toBe('step')
+    expect(screen.getByRole('button', { name: '第1题，未作答' }).getAttribute('aria-current')).toBe('step')
 
     const optionA = screen.getByRole('radio', { name: 'let' })
     fireEvent.click(optionA)
     expect(screen.getByText('有修改尚未保存')).toBeTruthy()
-    expect(screen.getByText('已答 1 题')).toBeTruthy()
-    expect(screen.getByText('未答 1 题')).toBeTruthy()
-    expect(screen.getByRole('button', { name: '第 1 题，已作答' }).className).toContain('answered')
+    expect(screen.getByText('已答1题')).toBeTruthy()
+    expect(screen.getByText('未答1题')).toBeTruthy()
+    expect(screen.getByRole('button', { name: '第1题，已作答' }).className).toContain('answered')
 
     const saveBtn = screen.getByRole<HTMLButtonElement>('button', { name: '保存答案' })
     expect(saveBtn.disabled).toBe(false)
@@ -103,14 +103,14 @@ describe('Assessment page', () => {
 
     fireEvent.click(screen.getByRole('button', { name: '下一题' }))
     expect(screen.getByText('多选题')).toBeTruthy()
-    expect(screen.getByRole('button', { name: '第 2 题，未作答' }).getAttribute('aria-current')).toBe('step')
+    expect(screen.getByRole('button', { name: '第2题，未作答' }).getAttribute('aria-current')).toBe('step')
 
     fireEvent.click(screen.getByRole('checkbox', { name: 'main' }))
     fireEvent.click(screen.getByRole('checkbox', { name: 'aside' }))
-    expect(screen.getByRole('button', { name: '第 2 题，已作答' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: '第2题，已作答' })).toBeTruthy()
 
     fireEvent.click(screen.getByRole('button', { name: '清空本题' }))
-    expect(screen.getByRole('button', { name: '第 2 题，未作答' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: '第2题，未作答' })).toBeTruthy()
   })
 
   test('brings the question and missing-answer prompt back into view on narrow screens', async () => {
@@ -120,18 +120,18 @@ describe('Assessment page', () => {
     const fetchMock = stubFetch().mockResolvedValueOnce(Response.json(baseAttempt))
     render(<Assessment attemptId={baseAttempt.id} onResult={vi.fn()} onBack={vi.fn()} registerNavigationGuard={vi.fn()} />)
 
-    const second = await screen.findByRole('button', { name: '第 2 题，未作答' })
+    const second = await screen.findByRole('button', { name: '第2题，未作答' })
     const panel = screen.getByRole('region', { name: '当前题目' })
     vi.spyOn(panel, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 700, 288, 400))
     vi.spyOn(screen.getByRole('banner'), 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, 320, 96))
     expect(scrollTo).not.toHaveBeenCalled()
     fireEvent.click(second)
-    expect(screen.getByText(baseAttempt.questions[1].stem)).toBeTruthy()
+    expect(screen.getByText('以下哪些属于语义化HTML标签？')).toBeTruthy()
     expect(scrollTo).toHaveBeenCalledWith(expect.objectContaining({ top: 604 }))
 
     const submit = screen.getByRole('button', { name: '提交测评' })
     fireEvent.click(submit)
-    expect(screen.getByRole('alert').textContent).toContain('请先完成第 1 题')
+    expect(screen.getByRole('alert').textContent).toContain('请先完成第1题')
     expect(screen.getByText(baseAttempt.questions[0].stem)).toBeTruthy()
     expect(scrollTo).toHaveBeenLastCalledWith(expect.objectContaining({ top: 0 }))
     expect(scrollTo).toHaveBeenCalledTimes(2)
@@ -200,9 +200,9 @@ describe('Assessment page', () => {
     expect(screen.getByRole('button', { name: '重新保存' })).toBeTruthy()
 
     fireEvent.click(screen.getByRole('button', { name: '提交测评' }))
-    expect((await screen.findByRole('alert')).textContent).toContain('还有 1 题未作答')
-    expect(screen.getByRole('button', { name: '第 2 题' })).toBeTruthy()
-    expect(screen.getByRole('button', { name: '第 2 题，未作答' }).getAttribute('aria-current')).toBe('step')
+    expect((await screen.findByRole('alert')).textContent).toContain('还有1题未作答')
+    expect(screen.getByRole('button', { name: '第2题' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: '第2题，未作答' }).getAttribute('aria-current')).toBe('step')
 
     failSave = false
     fireEvent.click(screen.getByRole('checkbox', { name: 'main' }))
@@ -325,7 +325,7 @@ describe('Assessment page', () => {
 
     // Toggle uncertain mark and save to server (never relies on sessionStorage).
     fireEvent.click(screen.getByText('标记不确定'))
-    expect(screen.getByLabelText('第 2 题，未作答，标记不确定')).toBeTruthy()
+    expect(screen.getByLabelText('第2题，未作答，标记不确定')).toBeTruthy()
     expect(sessionStorage.length).toBe(0)
     fireEvent.click(screen.getByRole('button', { name: '保存答案' }))
     await waitFor(() => expect(screen.getByRole<HTMLButtonElement>('button', { name: '已保存' }).disabled).toBe(true))
@@ -335,7 +335,7 @@ describe('Assessment page', () => {
     first.unmount()
     const second = render(<Assessment {...props} attemptId="attempt-96" />)
     expect((await screen.findByText('取消标记')).getAttribute('aria-pressed')).toBe('true')
-    expect(screen.getByLabelText('第 2 题，未作答，标记不确定')).toBeTruthy()
+    expect(screen.getByLabelText('第2题，未作答，标记不确定')).toBeTruthy()
 
     // Unmark during a version conflict, keep local change, then manually retry with synced version.
     conflictNext = true
@@ -351,7 +351,7 @@ describe('Assessment page', () => {
     second.rerender(<Assessment {...props} attemptId="other" />)
     await screen.findByLabelText('let')
     expect(screen.getByText('取消标记').getAttribute('aria-pressed')).toBe('true')
-    expect(screen.getByLabelText('第 1 题，未作答，标记不确定')).toBeTruthy()
+    expect(screen.getByLabelText('第1题，未作答，标记不确定')).toBeTruthy()
   })
 
   test('retains a reverted uncertain mark after an unconfirmed autosave timeout', async () => {
@@ -379,7 +379,7 @@ describe('Assessment page', () => {
 
     render(<Assessment attemptId={baseAttempt.id} onResult={vi.fn()} onBack={vi.fn()} registerNavigationGuard={vi.fn()} />)
     await screen.findByText('前端开发')
-    fireEvent.click(screen.getByRole('button', { name: '第 1 题，已作答' }))
+    fireEvent.click(screen.getByRole('button', { name: '第1题，已作答' }))
     fireEvent.click(screen.getByRole('button', { name: '标记不确定' }))
     await screen.findByText('自动保存失败', {}, { timeout: 3000 })
     expect(requests[0]).toEqual({ expectedVersion: 2, answers: {}, uncertainMarks: ['q1'] })
@@ -429,8 +429,8 @@ describe('Assessment page', () => {
     fireEvent.click(screen.getByRole('button', { name: '保存答案' }))
 
     expect(await screen.findByText('检测到其他端已更新部分题目')).toBeTruthy()
-    expect(screen.getByRole('button', { name: '第 1 题，已作答' }).className).toContain('answered')
-    expect(screen.getByText('已答 2 题')).toBeTruthy()
+    expect(screen.getByRole('button', { name: '第1题，已作答' }).className).toContain('answered')
+    expect(screen.getByText('已答2题')).toBeTruthy()
 
     fireEvent.click(screen.getByRole('button', { name: '保存本页修改' }))
     await waitFor(() => expect(screen.getByRole<HTMLButtonElement>('button', { name: '已保存' }).disabled).toBe(true))
@@ -606,7 +606,7 @@ describe('Assessment page', () => {
 
     render(<Assessment attemptId={baseAttempt.id} onResult={vi.fn()} onBack={vi.fn()} registerNavigationGuard={vi.fn()} />)
     await screen.findByText('前端开发')
-    fireEvent.click(screen.getByRole('button', { name: '第 1 题，已作答' }))
+    fireEvent.click(screen.getByRole('button', { name: '第1题，已作答' }))
     fireEvent.click(screen.getByRole('radio', { name: 'var' }))
     await screen.findByText('自动保存失败', {}, { timeout: 3000 })
     expect(requests[0]).toEqual({ expectedVersion: 2, answers: { q1: ['b'] } })

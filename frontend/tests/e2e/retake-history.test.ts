@@ -25,7 +25,7 @@ test.describe('桌面端同岗位复测与历史对比回归', () => {
       await page.getByRole('button', { name: '查看历史测评记录' }).click()
       await expect(page).toHaveURL(/\/history$/)
       await expect(page.getByRole('heading', { name: '历次测评与复测对比' })).toBeVisible()
-      await expect(page.getByRole('status')).toContainText('共 1 条记录')
+      await expect(page.getByRole('status')).toContainText('共1条记录')
       await expect(page.getByText('该岗位只有一次可对比的已提交记录，完成一次复测后即可对比两次结果。')).toBeVisible()
 
       const record = page.getByRole('article')
@@ -44,12 +44,12 @@ test.describe('桌面端同岗位复测与历史对比回归', () => {
       // 返回历史页，勾选同岗位两条已提交记录进行六维结果对比
       await page.getByRole('button', { name: '查看历史测评记录' }).click()
       await expect(page).toHaveURL(/\/history$/)
-      await expect(page.getByRole('status')).toContainText('共 2 条记录')
+      await expect(page.getByRole('status')).toContainText('共2条记录')
 
       const compareCheckboxes = page.getByRole('checkbox', { name: '加入对比' })
       await expect(compareCheckboxes).toHaveCount(2)
       await compareCheckboxes.nth(0).check()
-      await expect(page.getByText('已选择 1 条，再选择一条同岗位的已提交记录进行对比。')).toBeVisible()
+      await expect(page.getByText('已选择1条，再选择一条同岗位的已提交记录进行对比。')).toBeVisible()
       await compareCheckboxes.nth(1).check()
 
       const compareSection = page.locator('section.history-compare')

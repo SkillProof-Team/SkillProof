@@ -125,31 +125,31 @@ describe('LearningRecommendations', () => {
     stubFetch().mockResolvedValueOnce(Response.json({ items, wrongCount: 6, matchedWrongCount: 6, unmatchedQuestionNumbers: [] }))
     render(<LearningRecommendations attemptId={attemptId} />)
 
-    expect(await screen.findByText('Linux 路径与文件操作 · 关联第 2、5、8 题')).not.toBeNull()
-    expect(screen.getByText('关联第 5、8 题')).not.toBeNull()
-    expect(screen.getByText('关联第 2、8 题')).not.toBeNull()
+    expect(await screen.findByText('Linux路径与文件操作 · 关联第2、5、8题')).not.toBeNull()
+    expect(screen.getByText('关联第5、8题')).not.toBeNull()
+    expect(screen.getByText('关联第2、8题')).not.toBeNull()
     // Single-resource groups display topic + question numbers in header without duplicating an inner label.
-    expect(screen.getByText('函数 · 关联第 1 题')).not.toBeNull()
-    expect(screen.queryByText('关联第 1 题')).toBeNull()
+    expect(screen.getByText('函数 · 关联第1题')).not.toBeNull()
+    expect(screen.queryByText('关联第1题')).toBeNull()
     // Other topics remain visible in the default top 3; only the 4th topic is folded.
     expect(screen.getByRole('heading', { level: 4, name: '表连接教程' })).not.toBeNull()
-    expect(screen.queryByRole('heading', { level: 4, name: 'HTTP 状态码参考' })).toBeNull()
+    expect(screen.queryByRole('heading', { level: 4, name: 'HTTP状态码参考' })).toBeNull()
     fireEvent.click(screen.getByRole('button', { name: /展开其余1条建议/ }))
-    expect(screen.getByRole('heading', { level: 4, name: 'HTTP 状态码参考' })).not.toBeNull()
+    expect(screen.getByRole('heading', { level: 4, name: 'HTTP状态码参考' })).not.toBeNull()
   })
 
   test('checks a related question and displays the server explanation', async () => {
-    const practice = { id: 'q2', version: 1, stem: '选择关键字', options: [{ id: 'A', text: 'return' }] }
+    const practice = { id: 'q2', version: 1, stem: 'SQL WHERE 的作用是什么？', options: [{ id: 'A', text: 'SQL WHERE 用于过滤记录。' }] }
     const group = { ...recommendations[0], resources: [{ ...recommendations[0].resources[0], practice }] }
     const mock = stubFetch().mockResolvedValueOnce(Response.json({ items: [group], wrongCount: 1 }))
-      .mockResolvedValueOnce(Response.json({ isCorrect: true, correct: ['A'], explanation: '返回函数值。' }))
+      .mockResolvedValueOnce(Response.json({ isCorrect: true, correct: ['A'], explanation: '根据条件过滤记录。' }))
     setCsrfToken('practice-test')
     try {
       render(<LearningRecommendations attemptId={attemptId} />)
       fireEvent.click(await screen.findByText('练一道'))
-      fireEvent.click(screen.getByRole('radio'))
+      fireEvent.click(screen.getByRole('radio', { name: 'A. SQL WHERE用于过滤记录。' }))
       fireEvent.click(screen.getByRole('button', { name: '核对答案' }))
-      expect(await screen.findByText('回答正确。返回函数值。')).not.toBeNull()
+      expect(await screen.findByText('回答正确。根据条件过滤记录。')).not.toBeNull()
       expect(mock).toHaveBeenLastCalledWith(expect.stringMatching(/recommendations\/practice$/),
         expect.objectContaining({ method: 'POST' }))
     } finally {
@@ -174,7 +174,7 @@ describe('LearningRecommendations', () => {
       />,
     )
 
-    expect(await screen.findByText(/本次答错 2 道题（第 2、5 题）/)).not.toBeNull()
+    expect(await screen.findByText(/本次答错2道题（第2、5题）/)).not.toBeNull()
     expect(screen.getByText(/系统不推荐无关资料/)).not.toBeNull()
     expect(screen.queryByRole('link', { name: /^打开资料/ })).toBeNull()
     fireEvent.click(screen.getByRole('button', { name: '查看错题解析' }))
@@ -221,7 +221,7 @@ describe('LearningRecommendations', () => {
     )
 
     expect(await screen.findByRole('heading', { level: 4, name: '函数基础' })).not.toBeNull()
-    expect(screen.getByText(/另有 2 道错题（第 2、4 题）暂未匹配到对应学习资料/)).not.toBeNull()
+    expect(screen.getByText(/另有2道错题（第2、4题）暂未匹配到对应学习资料/)).not.toBeNull()
     fireEvent.click(screen.getByRole('button', { name: '查看错题解析' }))
     fireEvent.click(screen.getByRole('button', { name: '进入错题本' }))
     expect(onOpenWrongReview).toHaveBeenCalledTimes(1)

@@ -47,7 +47,7 @@ describe('AttemptReview', () => {
     expect(fetchMock).not.toHaveBeenCalled()
     fireEvent.click(toggle)
 
-    expect(await screen.findByText('共 2 道题')).not.toBeNull()
+    expect(await screen.findByText('共2道题')).not.toBeNull()
     expect(toggle.getAttribute('aria-expanded')).toBe('true')
     expect(fetchMock).toHaveBeenCalledWith('/api/attempts/attempt%2Freview/review',
       expect.objectContaining({ credentials: 'include' }))
@@ -59,12 +59,12 @@ describe('AttemptReview', () => {
     const wrong = screen.getByRole('button', { name: '只看错题' })
     fireEvent.click(wrong)
     expect(wrong.getAttribute('aria-pressed')).toBe('true')
-    expect(screen.getByText('共 1 道题')).not.toBeNull()
+    expect(screen.getByText('共1道题')).not.toBeNull()
     const [card] = screen.getAllByRole('article')
     expect(screen.getAllByRole('article')).toHaveLength(1)
-    expect(within(card).getByText('第 2 题 · 多选题')).not.toBeNull()
+    expect(within(card).getByText('第2题 · 多选题')).not.toBeNull()
     expect(within(card).getByText('答错')).not.toBeNull()
-    expect(within(card).getByText('漏选了选项 B。')).not.toBeNull()
+    expect(within(card).getByText('漏选了选项B。')).not.toBeNull()
     const [first, second] = within(within(card).getByRole('list', { name: '选项' })).getAllByRole('listitem')
     expect(within(first).getByText('本人选择')).not.toBeNull()
     expect(within(first).getByText('正确选项')).not.toBeNull()
@@ -90,7 +90,7 @@ describe('AttemptReview', () => {
     fireEvent.click(screen.getByRole('button', { name: '重试' }))
     expect(await screen.findByRole('alert')).not.toBeNull()
     fireEvent.click(screen.getByRole('button', { name: '重试' }))
-    expect(await screen.findByText('共 1 道题')).not.toBeNull()
+    expect(await screen.findByText('共1道题')).not.toBeNull()
     fireEvent.click(screen.getByRole('button', { name: '只看错题' }))
     expect(screen.getByText('本次没有错题。')).not.toBeNull()
     fireEvent.click(screen.getByRole('button', { name: '不确定题' }))
@@ -109,8 +109,8 @@ describe('AttemptReview', () => {
     render(<AttemptReview attemptId={attemptId} />)
     fireEvent.click(screen.getByRole('button', { name: '查看本次作答' }))
 
-    expect(await screen.findByText('共 4 道题')).not.toBeNull()
-    expect(screen.getByText('复盘分类：不确定但答对 1 题 · 不确定且答错 1 题 · 普通错题 1 题')).not.toBeNull()
+    expect(await screen.findByText('共4道题')).not.toBeNull()
+    expect(screen.getByText('复盘分类：不确定但答对1题 · 不确定且答错1题 · 普通错题1题')).not.toBeNull()
 
     const cards = screen.getAllByRole('article')
     expect(cards.map((card) => card.getAttribute('data-review-category'))).toEqual([
@@ -124,17 +124,17 @@ describe('AttemptReview', () => {
     expect(within(cards[3]).getByText('答错')).not.toBeNull()
 
     const checks: [string, string[], string[]][] = [
-      ['不确定题', ['不确定但答对题', '不确定且答错题'], ['第 2 题 · 单选题', '第 3 题 · 多选题']],
-      ['不确定但答对', ['不确定但答对题'], ['第 2 题 · 单选题']],
-      ['不确定且答错', ['不确定且答错题'], ['第 3 题 · 多选题']],
-      ['普通错题', ['普通错题示例'], ['第 4 题 · 单选题']],
-      ['只看错题', ['不确定且答错题', '普通错题示例'], ['第 3 题 · 多选题', '第 4 题 · 单选题']],
+      ['不确定题', ['不确定但答对题', '不确定且答错题'], ['第2题 · 单选题', '第3题 · 多选题']],
+      ['不确定但答对', ['不确定但答对题'], ['第2题 · 单选题']],
+      ['不确定且答错', ['不确定且答错题'], ['第3题 · 多选题']],
+      ['普通错题', ['普通错题示例'], ['第4题 · 单选题']],
+      ['只看错题', ['不确定且答错题', '普通错题示例'], ['第3题 · 多选题', '第4题 · 单选题']],
     ]
     for (const [label, stems, headers] of checks) {
       const btn = screen.getByRole('button', { name: label })
       fireEvent.click(btn)
       expect(btn.getAttribute('aria-pressed')).toBe('true')
-      expect(screen.getByText(`共 ${stems.length} 道题`)).not.toBeNull()
+      expect(screen.getByText(`共${stems.length}道题`)).not.toBeNull()
       expect(screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent)).toEqual(stems)
       const visibleCards = screen.getAllByRole('article')
       headers.forEach((header, idx) => {

@@ -38,7 +38,7 @@ test.describe('桌面端认证与续答回归', () => {
       await expect(page).toHaveURL(/\/register$/)
       await registerViaUi(page, { email, name })
       await expect(page.getByText('已完成测评')).toBeVisible()
-      await expect(page.getByText('0 次')).toBeVisible()
+      await expect(page.getByText('0次')).toBeVisible()
 
       // 选择岗位（前端开发岗位保证同时包含单选题和多选题），查看六维参考并开始测评
       await openJobsAndSelectRole(page, '前端开发')
@@ -77,12 +77,12 @@ test.describe('桌面端认证与续答回归', () => {
       await multiCheckboxes.nth(1).check()
       expect((await multiSaveResponse).status()).toBe(200)
       await expect(page.getByText(/已自动保存/)).toBeVisible()
-      await expect(page.getByText('已答 2 题')).toBeVisible()
+      await expect(page.getByText('已答2题')).toBeVisible()
 
       // 刷新页面验证答案与进度完整恢复
       await page.reload()
       await expect(page.getByRole('heading', { name: '能力测评' })).toBeVisible()
-      await expect(page.getByText('已答 2 题')).toBeVisible()
+      await expect(page.getByText('已答2题')).toBeVisible()
 
       await goToQuestion(page, singleNumber)
       await expect(currentSection.locator(`fieldset input[value="${singleValue}"]`)).toBeChecked()
@@ -102,7 +102,7 @@ test.describe('桌面端认证与续答回归', () => {
       await expect(page.getByRole('main').getByText(/进行中的测评：前端开发|继续「前端开发」能力测评/)).toBeVisible()
       await page.getByRole('button', { name: '继续测评' }).click()
       await expect(page).toHaveURL(new RegExp(`/attempts/${attemptId}$`))
-      await expect(page.getByText('已答 2 题')).toBeVisible()
+      await expect(page.getByText('已答2题')).toBeVisible()
 
       await goToQuestion(page, singleNumber)
       await expect(currentSection.locator(`fieldset input[value="${singleValue}"]`)).toBeChecked()

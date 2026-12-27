@@ -46,14 +46,14 @@ export function PopulationComparison({ roleId, dimensions }: {
       <RadarChart dimensions={dimensions} reference={compare && data ? data.vector : undefined} showCaption={false} />
       <DimensionBars dimensions={dimensions} />
     </div>
-    <p className="result-profile__note">维度分 = 该维度答对题数 ÷ 题数 × 100</p>
+    <p className="result-profile__note">维度分=该维度答对题数÷题数×100</p>
     {compare && !data && (state?.roleId === roleId && state.error
       ? <p role="alert">{state.error} <button onClick={() => { setState(undefined); setReload(reload + 1) }}>重试</button></p>
       : <p role="status">正在加载同岗位群体参考…</p>)}
     {compare && data && <div className="result-profile__comparison">
       <p>紫色实线指个人得分，橙色虚线指同岗位群体参考。</p>
       <p>有效样本数：{data.sampleCount}。{data.source === 'preset' ? '预设基准（暂无有效用户）'
-        : data.source === 'weighted' ? `含预设权重的群体参考值（虚拟样本权重 ${data.weight}）` : '仅由真实样本计算的均值'}。</p>
+        : data.source === 'weighted' ? `含预设权重的群体参考值（虚拟样本权重：${data.weight}）` : '仅由真实样本计算的均值'}。</p>
       {data.sampleCount > 0 && <p>每人计入最新一次有效结果，本人也参与统计。</p>}
       <div className="result-table-wrap"><table className="result-table">
         <caption className="result-visually-hidden">个人与同岗位群体六维对比</caption>

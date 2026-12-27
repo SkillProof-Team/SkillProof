@@ -141,7 +141,7 @@ export default function RegisterPage({ navigate, onAuthenticated, embedded = fal
               )}
             </button>
           </div>
-          <p className="field-hint" id="register-password-hint">密码长度为 15–128 个字符</p>
+          <p className="field-hint" id="register-password-hint">密码长度为15–128个字符</p>
         </div>
         <button
           className={`primary-button${isSubmitting ? ' is-loading' : ''}`}

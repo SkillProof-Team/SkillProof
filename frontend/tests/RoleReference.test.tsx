@@ -14,5 +14,5 @@ test('shows zero measured samples separately from preset and retries errors', as
   fireEvent.click(screen.getByRole('button', { name: '重试' }))
   expect(await screen.findByRole('heading', { name: '岗位预设参考' })).toBeTruthy()
   expect(screen.getByText(/实测样本 0/)).toBeTruthy()
-  expect(screen.getAllByText('75 / 100')).toHaveLength(6)
+  expect(screen.getAllByText('75/100')).toHaveLength(6)
 })

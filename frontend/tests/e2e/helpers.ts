@@ -96,7 +96,7 @@ export async function openJobsAndSelectRole(page: Page, roleName: string): Promi
 
 export async function startAssessmentForRole(page: Page, roleName: string): Promise<string> {
   await openJobsAndSelectRole(page, roleName)
-  await page.getByRole('button', { name: '开始 / 继续测评' }).click()
+  await page.getByRole('button', { name: '开始/继续测评' }).click()
   await expect(page).toHaveURL(/\/attempts\/[^/]+$/)
   await expect(page.getByRole('heading', { name: '能力测评' })).toBeVisible()
   await expect(page.getByRole('region', { name: '当前题目' })).toBeVisible()
@@ -116,7 +116,7 @@ export async function getCurrentQuestionType(page: Page): Promise<'single' | 'mu
 
 export async function goToQuestion(page: Page, number: number): Promise<void> {
   const nav = page.getByRole('navigation', { name: '题号导航' })
-  const button = nav.getByRole('button', { name: new RegExp(`^第 ${number} 题，`) })
+  const button = nav.getByRole('button', { name: new RegExp(`^第${number}题，`) })
   await button.click()
   await expect(button).toHaveAttribute('aria-current', 'step')
 }
@@ -163,8 +163,8 @@ export async function completeAllQuestionsAndSubmit(page: Page, total = 18): Pro
     }
   }
 
-  await expect(page.getByText(`已答 ${total} 题`)).toBeVisible()
-  await expect(page.getByText('未答 0 题')).toBeVisible()
+  await expect(page.getByText(`已答${total}题`)).toBeVisible()
+  await expect(page.getByText('未答0题')).toBeVisible()
   await expect(page.getByText('已全部作答')).toBeVisible()
 
   await page.getByRole('button', { name: '提交测评' }).click()

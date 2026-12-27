@@ -1,3 +1,5 @@
+import { QuestionStem } from '../../components/QuestionStem'
+import { formatDisplayText, formatQuestionText } from '../../lib/formatText'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import TopNav, { type SharedTopNavConfig } from '../../components/TopNav'
@@ -141,7 +143,7 @@ export function WrongbookPage({
           dimension: event.target.value, topicId: '', offset: 0,
         })}><option value="">全部维度</option>{dimensions.map((item) => <option key={item.dimension} value={item.dimension}>{item.dimensionName}</option>)}</select></label>
         <label>知识点<select value={query.topicId} onChange={(event) => changeQuery({ topicId: event.target.value, offset: 0 })}>
-          <option value="">全部知识点</option>{topics.map((item) => <option key={item.topicId} value={item.topicId}>{item.topic}</option>)}
+          <option value="">全部知识点</option>{topics.map((item) => <option key={item.topicId} value={item.topicId}>{formatDisplayText(item.topic)}</option>)}
         </select></label>
         <button type="button" className="wb-link" onClick={() => changeQuery({ ...INITIAL_QUERY, status: query.status })}>清除筛选</button>
       </form>
@@ -157,8 +159,8 @@ export function WrongbookPage({
           <ul>{!loading && !error && data?.items.map((item) => <li key={item.id}>
             <button type="button" className="wb-record" aria-pressed={selectedId === item.id} onClick={() => selectQuestion(item.id)}>
               <span className="wb-record-meta">{item.dimensionName} · {item.roleName}</span>
-              <strong>{item.stem}</strong>
-              <span>{item.topic}</span>
+              <strong><QuestionStem stem={item.stem} /></strong>
+              <span>{formatDisplayText(item.topic)}</span>
               <span className="wb-record-footer">{dateText(item.collectedAt)}<span>{item.mastered ? '已掌握' : '待复习'} · 重练{item.practiceCount}次</span></span>
             </button>
           </li>)}</ul>
@@ -248,8 +250,8 @@ function QuestionDetail({ detail, onUpdated, onOpenReport }: {
   }
 
   return <>
-    <div className="wb-detail-meta"><span>{detail.dimensionName} · {detail.topic}</span><span>{detail.mastered ? '已掌握' : '待复习'}</span></div>
-    <h2 className="wb-stem">{question.stem}</h2>
+    <div className="wb-detail-meta"><span>{detail.dimensionName} · {formatDisplayText(detail.topic)}</span><span>{detail.mastered ? '已掌握' : '待复习'}</span></div>
+    <h2 className="wb-stem"><QuestionStem stem={question.stem} /></h2>
     <div className="wb-origin wb-question-info">
       <span>{detail.roleName} · {question.type === 'single' ? '单选题' : '多选题'}</span>
       <button type="button" className="wb-link" onClick={() => onOpenReport(detail.attemptId)}>查看原报告</button>
@@ -261,7 +263,7 @@ function QuestionDetail({ detail, onUpdated, onOpenReport }: {
           <input type={question.type === 'single' ? 'radio' : 'checkbox'} name="practice-answer" value={option.id}
             checked={selected.includes(option.id)} onChange={() => setSelected((current) => question.type === 'single'
               ? [option.id] : current.includes(option.id) ? current.filter((id) => id !== option.id) : [...current, option.id])} />
-          <span><strong>{option.id}.</strong> {option.text}</span>
+          <span><strong>{option.id}.</strong> {formatQuestionText(option.text)}</span>
         </label>)}
       </fieldset>
       <div className="wb-actions"><button type="submit" className="wb-primary" disabled={busy || selected.length === 0}>{busy ? '正在保存…' : '提交重练答案'}</button>
@@ -273,22 +275,22 @@ function QuestionDetail({ detail, onUpdated, onOpenReport }: {
         const wasSelected = detail.originalAnswer.includes(option.id)
         return (
           <li key={option.id} className={isCorrect ? 'wb-option--correct' : wasSelected ? 'wb-option--wrong' : undefined}>
-            <strong>{option.id}.</strong> {option.text}
+            <strong>{option.id}.</strong> {formatQuestionText(option.text)}
             {isCorrect && <span className="wb-visually-hidden">正确选项</span>}
             {wasSelected && <span className="wb-visually-hidden">原测评选择</span>}
           </li>
         )
       })}</ul>
       <p className="wb-origin">原测评答案：{detail.originalAnswer.join('、') || '未作答'}；正确答案：{question.correct.join('、')}</p>
-      <h3>答案解析</h3><p className="wb-explanation">{question.explanation}</p>
+      <h3>答案解析</h3><p className="wb-explanation">{formatQuestionText(question.explanation)}</p>
       {question.sources.length > 0 && <details className="wb-sources"><summary>题目资料来源</summary><ul>{question.sources.map((source) => <li key={source.url}><a href={source.url} target="_blank" rel="noopener noreferrer">{source.title} ↗</a></li>)}</ul></details>}
       <div className="wb-actions"><button type="button" className="wb-primary" disabled={busy} onClick={startPractice}>{mode === 'result' ? '再练一次' : '重练这道题'}</button>
         <button type="button" disabled={busy} onClick={() => void changeMastery()}>{detail.mastered ? '移回待复习' : '标记为已掌握'}</button></div>
       <p className="wb-origin">重练不影响原成绩</p>
     </>}
-    <details className="wb-practices"><summary>重练记录（{detail.practiceCount} 次）</summary>
+    <details className="wb-practices"><summary>重练记录（{detail.practiceCount}次）</summary>
       {detail.practices.length === 0 ? <p>暂无重练记录</p> : <ol>{detail.practices.map((item) => <li key={item.id}>
-        <span>{dateText(item.createdAt)}</span><span>选择 {item.selected.join('、')}</span><strong>{item.isCorrect ? '正确' : '错误'}</strong>
+        <span>{dateText(item.createdAt)}</span><span>选择：{item.selected.join('、')}</span><strong>{item.isCorrect ? '正确' : '错误'}</strong>
       </li>)}</ol>}
     </details>
   </>

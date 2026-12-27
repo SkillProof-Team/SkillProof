@@ -1,3 +1,5 @@
+import { formatQuestionText } from '../../lib/formatText'
+import { QuestionStem } from '../QuestionStem'
 import { type Ref, useEffect, useId, useImperativeHandle, useRef, useState } from 'react'
 import {
   classifyReviewQuestion,
@@ -128,10 +130,10 @@ export function AttemptReview({ attemptId, reviewRef }: AttemptReviewProps) {
                   </button>
                 ))}
               </div>
-              <p role="status">共 {visibleQuestions.length} 道题</p>
+              <p role="status">共{visibleQuestions.length}道题</p>
             </div>
             <p className="attempt-review__summary">
-              复盘分类：不确定但答对 {uncertainCorrectCount} 题 · 不确定且答错 {uncertainWrongCount} 题 · 普通错题 {plainWrongCount} 题
+              复盘分类：不确定但答对{uncertainCorrectCount}题 · 不确定且答错{uncertainWrongCount}题 · 普通错题{plainWrongCount}题
             </p>
             {visibleQuestions.length === 0 ? (
               <p className="result-empty">{EMPTY_TEXT[filter]}</p>
@@ -156,7 +158,7 @@ function QuestionCard({ question, number }: { question: ReviewQuestion; number: 
   return (
     <article className="attempt-review__card" data-review-category={category}>
       <div className="attempt-review__meta">
-        <span>第 {number} 题 · {question.type === 'single' ? '单选题' : '多选题'}</span>
+        <span>第{number}题 · {question.type === 'single' ? '单选题' : '多选题'}</span>
         <div className="attempt-review__status">
           {badge && (
             <span className={`attempt-review__badge ${badge.className}`}>
@@ -168,12 +170,12 @@ function QuestionCard({ question, number }: { question: ReviewQuestion; number: 
           </strong>
         </div>
       </div>
-      <h3>{question.stem}</h3>
+      <h3><QuestionStem stem={question.stem} /></h3>
       <ul className="attempt-review__options" aria-label="选项" role="list">
         {question.options.map((option) => (
           <li key={option.id}>
             <span className="attempt-review__option-id">{option.id}.</span>
-            <span className="attempt-review__option-text">{option.text}</span>
+            <span className="attempt-review__option-text">{formatQuestionText(option.text)}</span>
             <span className="attempt-review__marks">
               {question.selected.includes(option.id) && <span>本人选择</span>}
               {question.correct.includes(option.id) && <strong>正确选项</strong>}
@@ -183,7 +185,7 @@ function QuestionCard({ question, number }: { question: ReviewQuestion; number: 
       </ul>
       <div className="attempt-review__explanation">
         <strong>解析</strong>
-        <p>{question.explanation || '暂无解析。'}</p>
+        <p>{formatQuestionText(question.explanation || '暂无解析。')}</p>
       </div>
     </article>
   )

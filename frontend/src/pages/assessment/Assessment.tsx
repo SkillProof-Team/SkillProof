@@ -1,3 +1,5 @@
+import { formatQuestionText } from '../../lib/formatText'
+import { QuestionStem } from '../../components/QuestionStem'
 import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from 'react'
 import { ApiError, getAttempt, saveAnswers, submitAttempt } from '../../api'
 import {
@@ -389,7 +391,7 @@ function AssessmentContent({ attemptId, onResult, onBack, registerNavigationGuar
     if (!attempt || !question || submitted || pending.current) return
     if (hasSameQuestionConflict && conflict) {
       setCurrent({ position: conflict.conflicting[0].number - 1, scrollTo: 'prompt' })
-      setError(`第 ${conflict.conflicting[0].number} 题存在多端作答冲突，请先处理冲突后再提交测评`)
+      setError(`第${conflict.conflicting[0].number}题存在多端作答冲突，请先处理冲突后再提交测评`)
       return
     }
     if (conflict && !confirmedAfterConflict) {
@@ -575,7 +577,7 @@ function AssessmentContent({ attemptId, onResult, onBack, registerNavigationGuar
               <div className="assessment-conflict-head">
                 <strong>
                   {hasSameQuestionConflict
-                    ? `检测到第 ${conflict.conflicting.map((item) => item.number).join('、')} 题存在多端作答冲突`
+                    ? `检测到第${conflict.conflicting.map((item) => item.number).join('、')}题存在多端作答冲突`
                     : conflict.source === 'submit'
                       ? '提交前检测到其他端更新了答案'
                       : '检测到其他端已更新部分题目'}
@@ -602,7 +604,7 @@ function AssessmentContent({ attemptId, onResult, onBack, registerNavigationGuar
                         className="assessment-jump-chip"
                         onClick={() => jumpToQuestion(item.number - 1)}
                       >
-                        第 {item.number} 题
+                        第{item.number}题
                       </button>
                     ))}
                   </div>
@@ -621,7 +623,7 @@ function AssessmentContent({ attemptId, onResult, onBack, registerNavigationGuar
                             className="assessment-jump-chip is-conflict"
                             onClick={() => jumpToQuestion(item.number - 1)}
                           >
-                            第 {item.number} 题
+                            第{item.number}题
                           </button>
                           <span className="assessment-conflict-compare">
                             本页选择：<strong>{formatChoiceLabel(target, item.local)}</strong>
@@ -711,7 +713,7 @@ function AssessmentContent({ attemptId, onResult, onBack, registerNavigationGuar
           {showMissingPrompt && missingNumbers.length > 0 && (
             <div className="assessment-missing-banner" role="alert">
               <div className="assessment-missing-text">
-                还有 {missingNumbers.length} 题未作答，请先完成第 {missingNumbers[0]} 题后再提交：
+                还有{missingNumbers.length}题未作答，请先完成第{missingNumbers[0]}题后再提交：
               </div>
               <div className="assessment-jump-list">
                 {visibleMissing.map((num) => (
@@ -721,11 +723,11 @@ function AssessmentContent({ attemptId, onResult, onBack, registerNavigationGuar
                     className="assessment-jump-chip"
                     onClick={() => jumpToQuestion(num - 1)}
                   >
-                    第 {num} 题
+                    第{num}题
                   </button>
                 ))}
                 {hiddenMissingCount > 0 && (
-                  <span className="assessment-missing-more">等共 {missingNumbers.length} 题</span>
+                  <span className="assessment-missing-more">等共{missingNumbers.length}题</span>
                 )}
               </div>
             </div>
@@ -753,7 +755,7 @@ function AssessmentContent({ attemptId, onResult, onBack, registerNavigationGuar
                 <div className="assessment-question-head">
                   <div className="assessment-meta">
                     <span className="assessment-question-index">
-                      第 {index + 1} <span>/ {total} 题</span>
+                      第{index + 1}<span>/{total}题</span>
                     </span>
                     <span className={`assessment-type-badge ${question.type === 'single' ? 'is-single' : 'is-multiple'}`}>
                       {question.type === 'single' ? '单选题' : '多选题'}
@@ -784,7 +786,7 @@ function AssessmentContent({ attemptId, onResult, onBack, registerNavigationGuar
                   </div>
                 </div>
 
-                <h2 className="assessment-title">{question.stem}</h2>
+                <h2 className="assessment-title"><QuestionStem stem={question.stem} /></h2>
 
                 <fieldset className="assessment-options" key={question.id} disabled={locked}>
                   <legend>
@@ -805,7 +807,7 @@ function AssessmentContent({ attemptId, onResult, onBack, registerNavigationGuar
                           checked={isSelected}
                           onChange={() => chooseOption(option.id)}
                         />
-                        <span>{option.text}</span>
+                        <span>{formatQuestionText(option.text)}</span>
                       </label>
                     )
                   })}
@@ -839,8 +841,8 @@ function AssessmentContent({ attemptId, onResult, onBack, registerNavigationGuar
                   </div>
                   <progress aria-label="已作答题数" value={answered} max={total} />
                   <div className="assessment-progress-counts">
-                    <span>已答 {answered} 题</span>
-                    <span>未答 {remaining} 题</span>
+                    <span>已答{answered}题</span>
+                    <span>未答{remaining}题</span>
                   </div>
                 </section>
 
@@ -848,7 +850,7 @@ function AssessmentContent({ attemptId, onResult, onBack, registerNavigationGuar
                   <div className="assessment-card-head">
                     <h2>答题卡</h2>
                     <span className="assessment-card-remain">
-                      {remaining === 0 ? '已全部作答' : `共 ${total} 题`}
+                      {remaining === 0 ? '已全部作答' : `共${total}题`}
                     </span>
                   </div>
 
@@ -868,7 +870,7 @@ function AssessmentContent({ attemptId, onResult, onBack, registerNavigationGuar
                           type="button"
                           key={item.id}
                           className={className}
-                          aria-label={`第 ${position + 1} 题，${done ? '已作答' : '未作答'}${flagged ? '，标记不确定' : ''}${hasConflict ? '，存在冲突' : ''}`}
+                          aria-label={`第${position + 1}题，${done ? '已作答' : '未作答'}${flagged ? '，标记不确定' : ''}${hasConflict ? '，存在冲突' : ''}`}
                           aria-current={position === index ? 'step' : undefined}
                           onClick={() => jumpToQuestion(position)}
                         >

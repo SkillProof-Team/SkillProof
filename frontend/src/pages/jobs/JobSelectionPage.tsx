@@ -1,3 +1,4 @@
+import { formatDisplayText } from '../../lib/formatText'
 import { useEffect, useState } from 'react'
 import { getCatalog, type Catalog, type User } from '../../api'
 import TopNav from '../../components/TopNav'
@@ -228,7 +229,7 @@ export default function JobSelectionPage({
                                 onClick={onStartAssessment}
                                 aria-describedby="assessment-note"
                               >
-                                {isStarting ? '正在创建或恢复测评…' : '开始 / 继续测评'}
+                                {isStarting ? '正在创建或恢复测评…' : '开始/继续测评'}
                               </button>
                             </div>
                           </div>
@@ -286,7 +287,7 @@ export default function JobSelectionPage({
                                         <dt>{dimension.name}</dt>
                                         <div className="job-dimension-meta">
                                           {topics.length > 0 && (
-                                            <span className="job-dimension-count">{topics.length} 项考点</span>
+                                            <span className="job-dimension-count">{topics.length}项考点</span>
                                           )}
                                           {weight !== undefined && (
                                             <dd className="job-dimension-weight">岗位权重 {weight}%</dd>
@@ -298,7 +299,7 @@ export default function JobSelectionPage({
                                         {visibleTopics.length > 0 ? (
                                           <>
                                             {visibleTopics.map((topic) => (
-                                              <span className="job-topic-tag" key={topic}>{topic}</span>
+                                              <span className="job-topic-tag" key={topic}>{formatDisplayText(topic)}</span>
                                             ))}
                                             {canCollapse && (
                                               <button
@@ -307,7 +308,7 @@ export default function JobSelectionPage({
                                                 aria-expanded={isExpanded}
                                                 onClick={() => toggleDimensionTopics(selectedRole.id, dimension.id)}
                                               >
-                                                {isExpanded ? '收起' : `展开其余 ${hiddenCount} 项`}
+                                                {isExpanded ? '收起' : `展开其余${hiddenCount}项`}
                                               </button>
                                             )}
                                           </>

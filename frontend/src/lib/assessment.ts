@@ -1,3 +1,4 @@
+import { formatQuestionText } from './formatText'
 import type { Answers, Attempt, Question } from '../pages/assessment/types'
 
 export type QuestionConflict = {
@@ -237,7 +238,7 @@ export function formatChoiceLabel(question: Question | undefined, choice: readon
   const sorted = [...choice].sort()
   if (sorted.length === 1) {
     const option = question.options.find((item) => item.id === sorted[0])
-    return option ? `${option.id.toUpperCase()}（${option.text}）` : sorted[0]
+    return option ? `${option.id.toUpperCase()}（${formatQuestionText(option.text)}）` : sorted[0]
   }
   return sorted.map((id) => id.toUpperCase()).join('、')
 }

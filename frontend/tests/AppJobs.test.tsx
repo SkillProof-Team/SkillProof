@@ -49,7 +49,7 @@ describe('App job selection', () => {
     expect(selection.getByText('岗位权重 25%')).toBeTruthy()
     expect(selection.getByText('引用与可变对象')).toBeTruthy()
 
-    fireEvent.click(selection.getByRole('button', { name: '开始 / 继续测评' }))
+    fireEvent.click(selection.getByRole('button', { name: '开始/继续测评' }))
     expect((await selection.findByRole('alert')).textContent).toBe(shortage)
     expect(fetchMock).toHaveBeenCalledWith('/api/attempts', expect.objectContaining({
       method: 'POST', body: JSON.stringify({ roleId: 'frontend' }),
@@ -63,7 +63,7 @@ describe('App job selection', () => {
     expect(selection.queryByText('引用与可变对象')).toBeNull()
     expect(selection.queryByRole('alert')).toBeNull()
 
-    fireEvent.click(selection.getByRole('button', { name: '开始 / 继续测评' }))
+    fireEvent.click(selection.getByRole('button', { name: '开始/继续测评' }))
     expect((await selection.findByRole('alert')).textContent).toBe('该岗位暂未开放测评')
     expect(fetchMock).toHaveBeenCalledWith('/api/attempts', expect.objectContaining({
       method: 'POST', body: JSON.stringify({ roleId: 'backend' }),
@@ -93,7 +93,7 @@ describe('App job selection', () => {
     expect(selection.getByText('知识点-6')).toBeTruthy()
     expect(selection.queryByText('知识点-7')).toBeNull()
 
-    const expandOne = selection.getByRole('button', { name: '展开其余 4 项' })
+    const expandOne = selection.getByRole('button', { name: '展开其余4项' })
     expect(expandOne.getAttribute('aria-expanded')).toBe('false')
     fireEvent.click(expandOne)
     expect(selection.getByText('知识点-10')).toBeTruthy()

@@ -28,8 +28,8 @@ describe('validateName', () => {
   })
 
   test('rejects names outside the 1 to 50 character range', () => {
-    expect(validateName('')).toBe('姓名需为 1–50 个字符')
-    expect(validateName('🧩'.repeat(51))).toBe('姓名需为 1–50 个字符')
+    expect(validateName('')).toBe('姓名需为1–50个字符')
+    expect(validateName('🧩'.repeat(51))).toBe('姓名需为1–50个字符')
   })
 
   test('rejects control and invisible formatting characters', () => {
@@ -51,8 +51,8 @@ describe('validatePassword', () => {
   })
 
   test('rejects 14 and 129 code points', () => {
-    expect(validatePassword('🧩'.repeat(14))).toBe('密码需为 15–128 个字符')
-    expect(validatePassword('🧩'.repeat(129))).toBe('密码需为 15–128 个字符')
+    expect(validatePassword('🧩'.repeat(14))).toBe('密码需为15–128个字符')
+    expect(validatePassword('🧩'.repeat(129))).toBe('密码需为15–128个字符')
   })
 
   test('rejects all-whitespace passwords and allows spaces around visible content', () => {

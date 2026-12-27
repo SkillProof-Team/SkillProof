@@ -111,13 +111,13 @@ describe('AuthPages', () => {
     // Invalid name and short password are caught client-side.
     fireEvent.change(emailInput, { target: { value: 'student@example.com' } })
     fireEvent.click(submitBtn)
-    expect(screen.getByRole('alert').textContent).toBe('姓名需为 1–50 个字符')
+    expect(screen.getByRole('alert').textContent).toBe('姓名需为1–50个字符')
     expect(nameInput.getAttribute('aria-invalid')).toBe('true')
 
     fireEvent.change(nameInput, { target: { value: '测试同学' } })
     fireEvent.change(passwordInput, { target: { value: 'too-short' } })
     fireEvent.click(submitBtn)
-    expect(screen.getByRole('alert').textContent).toBe('密码需为 15–128 个字符')
+    expect(screen.getByRole('alert').textContent).toBe('密码需为15–128个字符')
     expect(passwordInput.getAttribute('aria-invalid')).toBe('true')
     expect(fetchMock).not.toHaveBeenCalled()
 

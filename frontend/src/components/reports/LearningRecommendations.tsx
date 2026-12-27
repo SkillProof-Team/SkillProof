@@ -1,3 +1,5 @@
+import { QuestionStem } from '../QuestionStem'
+import { formatDisplayText, formatQuestionText } from '../../lib/formatText'
 import { useId, useEffect, useState } from 'react'
 import {
   checkLearningAnswer,
@@ -25,13 +27,13 @@ function buildUnmatchedMessage(
   unmatchedQuestionNumbers: number[],
 ): string {
   const numberLabel = unmatchedQuestionNumbers.length > 0
-    ? `（第 ${unmatchedQuestionNumbers.join('、')} 题）`
+    ? `（第${unmatchedQuestionNumbers.join('、')}题）`
     : ''
   if (hasMatchedItems) {
-    return `另有 ${unmatchedQuestionNumbers.length} 道错题${numberLabel}暂未匹配到对应学习资料（可能尚无对应资料或题库版本已更新），系统不推荐无关资料。`
+    return `另有${unmatchedQuestionNumbers.length}道错题${numberLabel}暂未匹配到对应学习资料（可能尚无对应资料或题库版本已更新），系统不推荐无关资料。`
   }
   if (wrongCount !== null && wrongCount > 0) {
-    return `本次答错 ${wrongCount} 道题${numberLabel}，但当前题库版本中暂未匹配到对应的学习资料，系统不推荐无关资料。`
+    return `本次答错${wrongCount}道题${numberLabel}，但当前题库版本中暂未匹配到对应的学习资料，系统不推荐无关资料。`
   }
   return '本次错题暂未匹配到对应的学习资料（可能尚无对应资料或题库版本已更新），系统不推荐无关资料。'
 }
@@ -98,20 +100,20 @@ export function LearningRecommendations({
               {dimension.resources.map((resource) => (
                 <li className="learning-resource" key={resource.topicId + resource.title}>
                   <div className="learning-resource-main">
-                    <h4>{resource.title}</h4>
+                    <h4>{formatDisplayText(resource.title)}</h4>
                     {showResourceNumbers && resource.questionNumbers && resource.questionNumbers.length > 0 && (
                       <p className="learning-resource-meta">
-                        关联第 {resource.questionNumbers.join('、')} 题
+                        关联第{resource.questionNumbers.join('、')}题
                       </p>
                     )}
-                    <p className="learning-copy">{resource.summary}</p>
+                    <p className="learning-copy">{formatDisplayText(resource.summary)}</p>
                   </div>
                   <div className="learning-action">
                     <a className="learning-reference" href={resource.url} target="_blank" rel="noopener noreferrer">
                       打开资料 <span aria-hidden="true">↗</span>
-                      <span className="result-visually-hidden">（{resource.topic}，在新标签页打开）</span>
+                      <span className="result-visually-hidden">（{formatDisplayText(resource.topic)}，在新标签页打开）</span>
                     </a>
-                    <p>{resource.source}</p>
+                    <p>{formatDisplayText(resource.source)}</p>
                   </div>
                   {resource.practice && <Practice attemptId={attemptId} question={resource.practice} />}
                 </li>
@@ -167,7 +169,7 @@ function Practice({ attemptId, question }: { attemptId: string; question: Learni
     setBusy(true)
     try {
       const result = await checkLearningAnswer(attemptId, question, selected)
-      setMessage((result.isCorrect ? '回答正确。' : '回答有误，正确选项为' + result.correct.join('、') + '。') + result.explanation)
+      setMessage((result.isCorrect ? '回答正确。' : '回答有误，正确选项为' + result.correct.join('、') + '。') + formatQuestionText(result.explanation))
     } catch {
       setMessage('暂时无法核对，请刷新报告后重试。')
     } finally {
@@ -179,12 +181,12 @@ function Practice({ attemptId, question }: { attemptId: string; question: Learni
     <details className="learning-practice">
       <summary>练一道</summary>
       <div className="learning-practice-body">
-        <p>{question.stem}</p>
+        <p><QuestionStem stem={question.stem} /></p>
         {question.options.map(option => (
           <label key={option.id}>
             <input type="radio" name={name} disabled={busy} checked={selected === option.id}
               onChange={() => { select(option.id); setMessage('') }} />
-            {option.id}. {option.text}
+            {option.id}. {formatQuestionText(option.text)}
           </label>
         ))}
         <button className="result-state__action" disabled={!selected || busy} onClick={check}>

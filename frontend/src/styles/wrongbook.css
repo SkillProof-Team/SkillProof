@@ -14,7 +14,7 @@
 .wb-statuses button[aria-pressed="true"] { color: #5b46d6; border-color: #5b46d6; background: #f4f3ff; font-weight: 600; }
 .wb-filters { display: flex; gap: 16px; flex-wrap: wrap; align-items: end; padding: 16px 0 0; }
 .wb-filters label { display: grid; gap: 6px; flex: 1; min-width: 140px; font-size: 14px; color: #52525b; }
-.wb-filters select { padding: 8px 30px 8px 10px; width: 100%; min-width: 0; border: 1px solid #d4d4d8; border-radius: 6px; color: #18181b; background: white; }
+.wb-filters select { padding: 8px 36px 8px 12px; width: 100%; min-width: 0; border: 1px solid #d4d4d8; border-radius: 6px; color: #18181b; background-color: white; }
 .wb-workspace { display: grid; grid-template-columns: minmax(260px, 350px) minmax(0, 1fr); gap: 20px; align-items: start; }
 .wb-index { min-width: 0; }
 .wb-index > ul, .wb-options { list-style: none; padding: 0; margin: 0; }

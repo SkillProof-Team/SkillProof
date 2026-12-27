@@ -72,14 +72,14 @@ test.describe('移动端关键流程回归', () => {
       })
 
       await page.reload()
-      await expect(page.getByText('已答 1 题')).toBeVisible()
+      await expect(page.getByText('已答1题')).toBeVisible()
       await goToQuestion(page, 1)
       await expect(currentSection.locator(`fieldset input[value="${firstValue}"]`)).toBeChecked()
 
       await goToQuestion(page, 8)
       await expect(currentSection.getByRole('heading')).toBeInViewport()
       await page.getByRole('button', { name: '提交测评' }).click()
-      await expect(page.getByRole('alert')).toContainText('请先完成第 2 题')
+      await expect(page.getByRole('alert')).toContainText('请先完成第2题')
       await expect(page.getByRole('alert')).toBeInViewport()
       await expect(currentSection.getByRole('heading')).toBeInViewport()
 
@@ -91,7 +91,7 @@ test.describe('移动端关键流程回归', () => {
       // 移动端展开作答复盘并筛选错题
       await page.getByRole('button', { name: '查看本次作答' }).click()
       const reviewSection = page.locator('section.attempt-review')
-      await expect(reviewSection.getByRole('status')).toContainText('共 18 道题')
+      await expect(reviewSection.getByRole('status')).toContainText('共18道题')
       await reviewSection.getByRole('button', { name: '只看错题' }).click()
       const wrongItems = reviewSection.getByRole('list', { name: '作答明细' }).locator('> li')
       expect(await wrongItems.count()).toBeGreaterThan(0)
@@ -125,7 +125,7 @@ test.describe('移动端关键流程回归', () => {
       await page.getByRole('button', { name: '历史测评记录' }).click()
       await expect(page).toHaveURL(/\/history$/)
       await expect(page.getByRole('heading', { name: '历次测评与复测对比' })).toBeVisible()
-      await expect(page.getByRole('status')).toContainText('共 1 条记录')
+      await expect(page.getByRole('status')).toContainText('共1条记录')
       await expectNoHorizontalOverflow(page)
     } catch (error) {
       failed = true

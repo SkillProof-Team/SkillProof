@@ -209,7 +209,7 @@ export function HistoryPage({ onBack, onOpenReport, onOpenAttempt, onRetest, top
               </select>
             </label>
             <p className="history-filters__count" role="status">
-              共 {filtered.length} 条记录
+              共{filtered.length}条记录
             </p>
           </section>
 
@@ -259,8 +259,8 @@ export function HistoryPage({ onBack, onOpenReport, onOpenAttempt, onRetest, top
                         <div className="history-item__head">
                           <span className={`history-badge history-badge--${item.status}`}>{statusText(item)}</span>
                           <p className="history-item__time">
-                            创建 {dateText(item.createdAt)}
-                            {item.submittedAt ? ` · 提交 ${dateText(item.submittedAt)}` : ''}
+                            创建时间：{dateText(item.createdAt)}
+                            {item.submittedAt ? ` · 提交时间：${dateText(item.submittedAt)}` : ''}
                           </p>
                         </div>
 
@@ -305,10 +305,10 @@ export function HistoryPage({ onBack, onOpenReport, onOpenAttempt, onRetest, top
                         <details className="history-item__version">
                           <summary>记录详情</summary>
                           <p>
-                            题库版本 {item.questionBankVersion ?? '未知'}
-                            {' · '}评分规则 {item.modelVersion}
-                            {' · '}抽题蓝图 {item.blueprintVersion}
-                            {item.reusedQuestionCount > 0 ? ` · 重复题 ${item.reusedQuestionCount} 道` : ''}
+                            题库版本：{item.questionBankVersion ?? '未知'}
+                            {' · '}评分规则：{item.modelVersion}
+                            {' · '}抽题蓝图：{item.blueprintVersion}
+                            {item.reusedQuestionCount > 0 ? ` · 重复题${item.reusedQuestionCount}道` : ''}
                           </p>
                         </details>
                       </article>
@@ -336,7 +336,7 @@ export function HistoryPage({ onBack, onOpenReport, onOpenAttempt, onRetest, top
             )}
 
             {selectedIds.length === 1 && (
-              <p className="history-compare__hint">已选择 1 条，再选择一条同岗位的已提交记录进行对比。</p>
+              <p className="history-compare__hint">已选择1条，再选择一条同岗位的已提交记录进行对比。</p>
             )}
 
             {comparison !== null && !comparison.ok && (
@@ -347,11 +347,11 @@ export function HistoryPage({ onBack, onOpenReport, onOpenAttempt, onRetest, top
               <div className="history-compare__body">
                 <p className="history-compare__summary">
                   <span>
-                    较早：{scoreText(comparison.comparison.before.score)} 分 ·{' '}
+                    较早：{scoreText(comparison.comparison.before.score)}分 ·{' '}
                     {dateText(comparison.comparison.before.submittedAt)}
                   </span>
                   <span>
-                    较晚：{scoreText(comparison.comparison.after.score)} 分 ·{' '}
+                    较晚：{scoreText(comparison.comparison.after.score)}分 ·{' '}
                     {dateText(comparison.comparison.after.submittedAt)}
                   </span>
                 </p>
@@ -359,8 +359,8 @@ export function HistoryPage({ onBack, onOpenReport, onOpenAttempt, onRetest, top
                 <div className="history-compare__charts">
                   <CompareRadar
                     items={comparison.comparison.dimensions}
-                    beforeLabel={`较早 ${scoreText(comparison.comparison.before.score)} 分`}
-                    afterLabel={`较晚 ${scoreText(comparison.comparison.after.score)} 分`}
+                    beforeLabel={`较早${scoreText(comparison.comparison.before.score)}分`}
+                    afterLabel={`较晚${scoreText(comparison.comparison.after.score)}分`}
                   />
                   <div className="history-compare__table-wrap">
                     <table className="history-compare__table">
