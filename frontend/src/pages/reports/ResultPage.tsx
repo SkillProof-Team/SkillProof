@@ -146,8 +146,8 @@ export function ResultPage({ attemptId, onOpenHistory, onOpenWrongbook, topNav }
         <p className="result-header__eyebrow">测评报告</p>
         <h1 className="result-header__title">{report.roleName} · 能力画像</h1>
         <p className="result-header__meta">
-          提交时间 {dateText(report.submittedAt)}
-          {' · '}评分模型 {report.modelVersion}
+          提交时间：{dateText(report.submittedAt)}
+          {' · '}评分模型：{report.modelVersion}
         </p>
       </header>
 
@@ -159,12 +159,12 @@ export function ResultPage({ attemptId, onOpenHistory, onOpenWrongbook, topNav }
         <div className="result-stat">
           <span className="result-stat__label">正确题数</span>
           <strong className="result-stat__value">
-            {report.correctCount} / {report.questionCount}
+            {report.correctCount}/{report.questionCount}
           </strong>
         </div>
         <div className="result-stat">
           <span className="result-stat__label">测评题数</span>
-          <strong className="result-stat__value">{report.questionCount} 道</strong>
+          <strong className="result-stat__value">{report.questionCount}道</strong>
         </div>
       </section>
 
@@ -196,12 +196,11 @@ export function ResultPage({ attemptId, onOpenHistory, onOpenWrongbook, topNav }
                   <div className="result-weak__body">
                     <p className="result-weak__name">
                       {item.name}
-                      <span className="result-weak__score">维度分 {scoreText(item.score)}</span>
+                      <span className="result-weak__score">维度分：{scoreText(item.score)}</span>
                       {tied && <span className="result-weak__tie">并列</span>}
                     </p>
                     <p className="result-weak__detail">
-                      答对 {item.correct} / {item.total}{' '}
-                      题，建议优先复习该维度的知识点与错题解析。
+                      答对{item.correct}/{item.total}题，建议优先复习该维度的知识点与错题解析。
                     </p>
                   </div>
                 </li>
@@ -228,7 +227,7 @@ export function ResultPage({ attemptId, onOpenHistory, onOpenWrongbook, topNav }
             <thead>
               <tr>
                 <th scope="col">知识维度</th>
-                <th scope="col">答对 / 题数</th>
+                <th scope="col">答对/题数</th>
                 <th scope="col">维度分</th>
               </tr>
             </thead>
@@ -237,7 +236,7 @@ export function ResultPage({ attemptId, onOpenHistory, onOpenWrongbook, topNav }
                 <tr key={dimension.id}>
                   <th scope="row">{dimension.name}</th>
                   <td>
-                    {dimension.correct} / {dimension.total}
+                    {dimension.correct}/{dimension.total}
                   </td>
                   <td>{scoreText(dimension.score)}</td>
                 </tr>

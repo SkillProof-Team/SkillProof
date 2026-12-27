@@ -24,12 +24,12 @@ test.describe('桌面端完整测评与错题闭环回归', () => {
       await goToQuestion(page, 1)
       await page.getByRole('region', { name: '当前题目' }).locator('fieldset input').nth(0).check()
       await page.getByRole('button', { name: '提交测评' }).click()
-      await expect(page.getByRole('alert')).toContainText('还有 17 题未作答')
+      await expect(page.getByRole('alert')).toContainText('还有17题未作答')
 
       // 完成全部 18 题并提交，进入能力画像报告页
       const reportId = await completeAllQuestionsAndSubmit(page)
       await expect(page.getByRole('heading', { name: '测试开发 · 能力画像' })).toBeVisible()
-      await expect(page.getByText('18 道')).toBeVisible()
+      await expect(page.getByText('18道')).toBeVisible()
       await expect(page.getByRole('heading', { name: '六维知识表现' })).toBeVisible()
       await expect(page.getByRole('heading', { name: '薄弱维度与优先提升方向' })).toBeVisible()
       await expect(page.getByRole('heading', { name: '学习建议' })).toBeVisible()
@@ -48,7 +48,7 @@ test.describe('桌面端完整测评与错题闭环回归', () => {
       // 展开作答复盘，验证全题 18 题与只看错题筛选
       await page.getByRole('button', { name: '查看本次作答' }).click()
       const reviewSection = page.locator('section.attempt-review')
-      await expect(reviewSection.getByRole('status')).toContainText('共 18 道题')
+      await expect(reviewSection.getByRole('status')).toContainText('共18道题')
       await reviewSection.getByRole('button', { name: '只看错题' }).click()
       const wrongListItems = reviewSection.getByRole('list', { name: '作答明细' }).locator('> li')
       const wrongCount = await wrongListItems.count()
@@ -111,7 +111,7 @@ test.describe('桌面端完整测评与错题闭环回归', () => {
       await practiceForm.getByRole('button', { name: '提交重练答案' }).click()
       await expect(detailRegion.getByRole('status')).toContainText('本次重练回答正确')
       await expect(detailRegion.getByRole('status')).toContainText('已重练1次')
-      await expect(detailRegion.getByText('重练记录（1 次）')).toBeVisible()
+      await expect(detailRegion.getByText('重练记录（1次）')).toBeVisible()
       await expect(previous).toContainText('重练1次')
       expect(await wrongListRegion.evaluate((el) => el.scrollTop)).toBe(listTop)
 
@@ -126,7 +126,7 @@ test.describe('桌面端完整测评与错题闭环回归', () => {
       await page.getByRole('navigation', { name: '错题状态' }).getByRole('button', { name: /^已掌握 1$/ }).click()
       await expect(wrongListRegion.getByRole('status')).toContainText('共1条')
       await wrongListRegion.locator('button.wb-record').first().click()
-      await expect(detailRegion.getByText('重练记录（1 次）')).toBeVisible()
+      await expect(detailRegion.getByText('重练记录（1次）')).toBeVisible()
       await detailRegion.getByRole('button', { name: '查看原报告' }).click()
       await expect(page).toHaveURL(new RegExp(`/reports/${reportId}$`))
     } catch (error) {

@@ -136,7 +136,7 @@ export default function AuthShowcase() {
         {/* Footer: concrete sample stats matching 18-question blueprint + quiet mini retest line */}
         <div className="paper-foot">
           <div className="paper-stats">
-            <span className="paper-stat-item">答对 <strong>14 / 18</strong> 题</span>
+            <span className="paper-stat-item">答对<strong>14/18</strong>题</span>
             <span className="paper-stat-item">薄弱项：<strong className="paper-stat-weak">数据库</strong></span>
           </div>
 

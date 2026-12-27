@@ -43,7 +43,7 @@ test.describe('移动端个人首页与全站导航回归', () => {
 
       // 切换前端开发作答 1 题后返回首页，验证移动端进行中进度展示
       await openJobsAndSelectRole(page, '前端开发')
-      await page.getByRole('button', { name: '开始 / 继续测评' }).click()
+      await page.getByRole('button', { name: '开始/继续测评' }).click()
       await expect(page).toHaveURL(/\/attempts\/[^/]+$/)
       const attemptId = decodeURIComponent(/\/attempts\/([^/]+)$/.exec(page.url())![1])
 
@@ -59,7 +59,7 @@ test.describe('移动端个人首页与全站导航回归', () => {
       await topNav.getByRole('button', { name: '个人首页' }).click()
       await expect(page).toHaveURL(/\/$/)
       await expect(page.getByRole('heading', { name: '继续「前端开发」能力测评' })).toBeVisible()
-      await expect(page.getByText('当前进度：已答 1 / 18 题')).toBeVisible()
+      await expect(page.getByText('当前进度：已答1/18题')).toBeVisible()
       await expectNoHorizontalOverflow(page)
 
       // 提交完整测评后回到首页，校验六维画像、待复习错题与统一导航切换无横向溢出

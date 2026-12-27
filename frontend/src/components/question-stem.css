@@ -1,0 +1,31 @@
+.stem-inline {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-weight: 500;
+  font-size: .92em;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: #473495;
+  background-color: #f2efff;
+  margin-inline: .16em;
+  padding: .08em .32em;
+  border-radius: .32em;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+.stem-block {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-weight: 500;
+  font-size: .92em;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: #000;
+  display: block;
+  margin-top: .75em;
+  padding: .8em 1em;
+  border: 1px solid #e1dcf7;
+  border-left: 3px solid #8b78dd;
+  border-radius: 8px;
+  line-height: 1.65;
+  tab-size: 4;
+}

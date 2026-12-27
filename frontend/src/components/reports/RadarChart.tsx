@@ -30,7 +30,7 @@ export function RadarChart({ dimensions, reference, showCaption = true }: RadarC
       .map((value, index) => pointAt(index, Math.max(0, Math.min(100, value)) / 100).join(','))
       .join(' ')
 
-  const label = dimensions.map((item) => `${item.name} ${scoreText(item.score)} 分`).join('，')
+  const label = dimensions.map((item) => `${item.name}：${scoreText(item.score)}分`).join('，')
 
   return (
     <figure className="result-radar">
@@ -79,7 +79,7 @@ export function RadarChart({ dimensions, reference, showCaption = true }: RadarC
       </svg>
       {showCaption && (
         <figcaption className="result-radar__caption">
-          各维度满分 100 分，维度分 = 该维度答对题数 ÷ 该维度题数 × 100。
+          各维度满分100分，维度分=该维度答对题数÷该维度题数×100。
         </figcaption>
       )}
     </figure>

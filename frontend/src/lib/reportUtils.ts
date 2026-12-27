@@ -1,3 +1,4 @@
+import { formatDisplayText } from './formatText'
 import type { DimensionId, ReportDimension } from '../types/report'
 import type { Recommendation } from './reportApi'
 
@@ -99,8 +100,8 @@ export function rankLabels(items: ReportDimension[]): number[] {
 export function buildGroupMeta(dimension: Recommendation): string {
   const numbers = [...new Set(dimension.resources.flatMap(resource => resource.questionNumbers ?? []))]
     .sort((a, b) => a - b)
-  if (numbers.length === 0) return dimension.description
-  const questionLabel = `关联第 ${numbers.join('、')} 题`
+  if (numbers.length === 0) return formatDisplayText(dimension.description)
+  const questionLabel = `关联第${numbers.join('、')}题`
   const topicName = dimension.resources[0]?.topic.trim()
-  return topicName ? `${topicName} · ${questionLabel}` : questionLabel
+  return topicName ? `${formatDisplayText(topicName)} · ${questionLabel}` : questionLabel
 }

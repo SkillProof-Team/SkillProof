@@ -21,7 +21,7 @@ test('错题本末页唯一一题标记掌握后，刷新期间不能跳回已�
     await expect(count).toHaveText(/共\d+条/)
     total = Number((await count.innerText()).slice(1, -1))
   }
-  expect(total, '四次交卷后仍不足 21 道待复习错题').toBeGreaterThanOrEqual(21)
+  expect(total, '四次交卷后仍不足21道待复习错题').toBeGreaterThanOrEqual(21)
   for (let n = total; n > 21; n--) {
     await records.first().click()
     await mark.click()

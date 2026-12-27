@@ -1,3 +1,5 @@
+import { QuestionStem } from '../../components/QuestionStem'
+import { formatDisplayText } from '../../lib/formatText'
 import { useEffect, useState } from 'react'
 import { ApiError, getAttempt } from '../../api'
 import TopNav from '../../components/TopNav'
@@ -72,7 +74,7 @@ function ScoreTrendChart({ series, roleName }: { series: TrendPoint[]; roleName:
   const polyline = points.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ')
   const area = `${points[0].x.toFixed(1)},${(padTop + innerHeight).toFixed(1)} ${polyline} ${points[points.length - 1].x.toFixed(1)},${(padTop + innerHeight).toFixed(1)}`
   const ariaSummary = series
-    .map((point, idx) => `第${idx + 1}次 ${scoreText(point.score)} 分`)
+    .map((point, idx) => `第${idx + 1}次${scoreText(point.score)}分`)
     .join('，')
 
   return (
@@ -139,7 +141,7 @@ function ComparisonDeltaBadge({ comparison }: { comparison: ScoreComparisonSumma
   if (!comparison) return null
   if (comparison.status === 'comparable') {
     const kind = deltaKind(comparison.scoreDelta)
-    const label = kind === 'flat' ? '较上次持平' : `较上次 ${deltaText(comparison.scoreDelta)} 分`
+    const label = kind === 'flat' ? '较上次持平' : `较上次${deltaText(comparison.scoreDelta)}分`
     return <span className={`home-delta-pill is-${kind}`}>{label}</span>
   }
   if (comparison.status === 'incompatible_version') {
@@ -347,7 +349,7 @@ export default function PersonalHomePage({
                     <span className="home-badge">开始首次测评</span>
                     <h2 id="home-next-title">选择目标岗位，生成你的第一份六维能力画像</h2>
                     <p className="home-action-desc">
-                      当前还没有测评记录。完成一次 18 题的基础能力自测后，这里会展示你的六维得分、薄弱维度、错题复习进度与同岗位成绩变化。
+                      当前还没有测评记录。完成一次18题的基础能力自测后，这里会展示你的六维得分、薄弱维度、错题复习进度与同岗位成绩变化。
                     </p>
                     <div className="home-action-buttons">
                       <button type="button" className="sp-btn-primary" onClick={onStart}>
@@ -366,7 +368,7 @@ export default function PersonalHomePage({
                     <li>
                       <span className="home-step-num">02</span>
                       <div>
-                        <strong>完成 18 题自测</strong>
+                        <strong>完成18题自测</strong>
                         <p>作答自动保存，离开页面可随时继续</p>
                       </div>
                     </li>
@@ -388,7 +390,7 @@ export default function PersonalHomePage({
                       <span className="home-badge">测评进行中</span>
                       <h2 id="home-next-title">继续「{pending.roleName}」能力测评</h2>
                       <p className="home-action-desc">
-                        创建于 {dateText(pending.createdAt)}，已保存的答案会完整保留，提交后将立即生成六维能力报告。
+                        创建时间：{dateText(pending.createdAt)}，已保存的答案会完整保留，提交后将立即生成六维能力报告。
                       </p>
                     </div>
                     <div className="home-action-buttons">
@@ -412,7 +414,7 @@ export default function PersonalHomePage({
                     <div className="home-progress-strip">
                       <div className="home-progress-meta">
                         <span>
-                          当前进度：已答 <strong>{activePendingProgress.answeredCount}</strong> / {activePendingProgress.questionCount} 题
+                          当前进度：已答<strong>{activePendingProgress.answeredCount}</strong>/{activePendingProgress.questionCount}题
                         </span>
                         <span className="home-progress-percent">{pendingPercent}%</span>
                       </div>
@@ -436,7 +438,7 @@ export default function PersonalHomePage({
                   <div className="home-action-head">
                     <div>
                       <span className="home-badge">建议下一步 · 复习错题</span>
-                      <h2 id="home-next-title">你有 {wrongCounts.review} 道待复习错题</h2>
+                      <h2 id="home-next-title">你有{wrongCounts.review}道待复习错题</h2>
                       <p className="home-action-desc">
                         {summary.weakDimensions.length > 0
                           ? `最近一次「${latest.roleName}」测评中，${summary.weakDimensions.slice(0, 2).map((d) => d.name).join('、')}有待加强。先重练错题并确认掌握，再复测检验巩固效果。`
@@ -467,7 +469,7 @@ export default function PersonalHomePage({
                       <span className="home-badge">建议下一步 · 复测巩固</span>
                       <h2 id="home-next-title">
                         {wrongCounts && wrongCounts.all > 0
-                          ? `已标记掌握全部 ${wrongCounts.mastered} 道错题，可以复测验证`
+                          ? `已标记掌握全部${wrongCounts.mastered}道错题，可以复测验证`
                           : `已完成「${latest.roleName}」测评，可复测或体验其他岗位`}
                       </h2>
                       <p className="home-action-desc">
@@ -498,7 +500,7 @@ export default function PersonalHomePage({
                   <div className="home-kpi-value-row">
                     <strong className="home-kpi-value">
                       {latest
-                        ? latest.score === null ? '分数不可用' : `${scoreText(latest.score)} 分`
+                        ? latest.score === null ? '分数不可用' : `${scoreText(latest.score)}分`
                         : '暂无'}
                     </strong>
                   </div>
@@ -514,12 +516,12 @@ export default function PersonalHomePage({
 
                 <article className="home-kpi-card">
                   <span className="home-kpi-label">已完成测评</span>
-                  <strong className="home-kpi-value">{summary.completed} 次</strong>
+                  <strong className="home-kpi-value">{summary.completed}次</strong>
                   <div className="home-kpi-meta">
                     <span>
                       {summary.completed > 0
-                        ? `覆盖 ${summary.testedRoleCount} 个岗位${pending ? ' · 另有 1 场进行中' : ''}`
-                        : pending ? '当前有 1 场进行中测评' : '尚未提交任何测评'}
+                        ? `覆盖${summary.testedRoleCount}个岗位${pending ? ' · 另有1场进行中' : ''}`
+                        : pending ? '当前有1场进行中测评' : '尚未提交任何测评'}
                     </span>
                   </div>
                 </article>
@@ -528,14 +530,14 @@ export default function PersonalHomePage({
                   <span className="home-kpi-label">待复习错题</span>
                   <strong className="home-kpi-value">
                     {wrongState.status === 'ready'
-                      ? `${wrongState.data.counts.review} 题`
+                      ? `${wrongState.data.counts.review}题`
                       : wrongState.status === 'loading' ? '加载中…' : '—'}
                   </strong>
                   <div className="home-kpi-meta">
                     <span>
                       {wrongState.status === 'ready'
                         ? wrongState.data.counts.all > 0
-                          ? `累计收集 ${wrongState.data.counts.all} 道错题`
+                          ? `累计收集${wrongState.data.counts.all}道错题`
                           : '暂无已收集错题'
                         : '读取错题本统计'}
                     </span>
@@ -562,7 +564,7 @@ export default function PersonalHomePage({
                         <span className="home-mini-fill" style={{ width: `${masteryRate ?? 0}%` }} />
                       </div>
                       <span className="home-kpi-meta-text">
-                        已掌握 {wrongCounts.mastered} / {wrongCounts.all} 题
+                        已掌握{wrongCounts.mastered}/{wrongCounts.all}题
                       </span>
                     </div>
                   ) : (
@@ -585,7 +587,7 @@ export default function PersonalHomePage({
                             <span className="home-role-pill">{latest.roleName}</span>
                           </div>
                           <p className="home-card-sub">
-                            提交于 {dateText(latest.submittedAt)} · 评分规则 {latest.modelVersion}
+                            提交时间：{dateText(latest.submittedAt)} · 评分规则：{latest.modelVersion}
                           </p>
                         </div>
                         {reportId && (
@@ -612,7 +614,7 @@ export default function PersonalHomePage({
                                 <div className="home-weak-tags">
                                   {summary.weakDimensions.map((dim) => (
                                     <span className="home-weak-tag" key={dim.id}>
-                                      {dim.name} <strong>{scoreText(dim.score)} 分</strong>
+                                      {dim.name} <strong>{scoreText(dim.score)}分</strong>
                                     </span>
                                   ))}
                                 </div>
@@ -647,7 +649,7 @@ export default function PersonalHomePage({
                           <div className="home-trend-summary">
                             <div>
                               <span className="home-trend-meta-label">上一次同版本成绩</span>
-                              <strong>{scoreText(summary.comparison.previous.score)} 分</strong>
+                              <strong>{scoreText(summary.comparison.previous.score)}分</strong>
                               <span className="home-trend-meta-date">
                                 {dateText(summary.comparison.previous.submittedAt)}
                               </span>
@@ -655,7 +657,7 @@ export default function PersonalHomePage({
                             <span className="home-trend-arrow" aria-hidden="true">→</span>
                             <div>
                               <span className="home-trend-meta-label">最近一次成绩</span>
-                              <strong>{scoreText(summary.comparison.latest.score)} 分</strong>
+                              <strong>{scoreText(summary.comparison.latest.score)}分</strong>
                               <span className="home-trend-meta-date">
                                 {dateText(summary.comparison.latest.submittedAt)}
                               </span>
@@ -663,7 +665,7 @@ export default function PersonalHomePage({
                             <div className="home-trend-delta-box">
                               <span className="home-trend-meta-label">真实分差</span>
                               <strong className={`home-trend-delta is-${deltaKind(summary.comparison.scoreDelta)}`}>
-                                {deltaText(summary.comparison.scoreDelta)} 分
+                                {deltaText(summary.comparison.scoreDelta)}分
                               </strong>
                             </div>
                           </div>
@@ -696,13 +698,13 @@ export default function PersonalHomePage({
 
                       {summary.comparison.status === 'incompatible_version' && (
                         <p className="home-empty-inline">
-                          「{summary.comparison.roleName}」共有 {summary.comparison.sameRoleCount} 次已提交测评，但历史记录的评分规则或抽题蓝图版本不同，不直接计算分差。可前往历史测评记录页并列查看。
+                          「{summary.comparison.roleName}」共有{summary.comparison.sameRoleCount}次已提交测评，但历史记录的评分规则或抽题蓝图版本不同，不直接计算分差。可前往历史测评记录页并列查看。
                         </p>
                       )}
 
                       {summary.comparison.status === 'single_attempt' && (
                         <p className="home-empty-inline">
-                          当前「{summary.comparison.roleName}」仅有 1 次已提交测评，完成同岗位复测后将在此展示真实成绩变化。
+                          当前「{summary.comparison.roleName}」仅有1次已提交测评，完成同岗位复测后将在此展示真实成绩变化。
                           {summary.comparison.hasOtherRoles ? '（其他岗位的成绩不混合计算。）' : ''}
                         </p>
                       )}
@@ -734,7 +736,7 @@ export default function PersonalHomePage({
                         <p className="home-card-sub">
                           {wrongState.status === 'ready'
                             ? wrongState.data.counts.all > 0
-                              ? `待复习 ${wrongState.data.counts.review} 题 · 已掌握 ${wrongState.data.counts.mastered} 题`
+                              ? `待复习${wrongState.data.counts.review}题 · 已掌握${wrongState.data.counts.mastered}题`
                               : '提交测评中的错题会自动收录到这里'
                             : '同步错题本记录'}
                         </p>
@@ -765,7 +767,7 @@ export default function PersonalHomePage({
 
                     {wrongState.status === 'ready' && wrongState.data.counts.all > 0 && wrongState.data.counts.review === 0 && (
                       <p className="home-empty-inline">
-                        全部 {wrongState.data.counts.all} 道错题均已标记掌握，可前往错题本回看或直接复测巩固。
+                        全部{wrongState.data.counts.all}道错题均已标记掌握，可前往错题本回看或直接复测巩固。
                       </p>
                     )}
 
@@ -780,12 +782,12 @@ export default function PersonalHomePage({
                             >
                               <div className="home-wrong-meta">
                                 <span className="home-wrong-dim">{item.dimensionName}</span>
-                                <span className="home-wrong-topic">{item.topic}</span>
+                                <span className="home-wrong-topic">{formatDisplayText(item.topic)}</span>
                               </div>
-                              <p className="home-wrong-stem">{item.stem}</p>
+                              <p className="home-wrong-stem"><QuestionStem stem={item.stem} /></p>
                               <div className="home-wrong-foot">
                                 <span>{item.roleName}</span>
-                                <span>已重练 {item.practiceCount} 次</span>
+                                <span>已重练{item.practiceCount}次</span>
                               </div>
                             </button>
                           </li>
@@ -800,7 +802,7 @@ export default function PersonalHomePage({
                       <div className="home-card-head">
                         <div>
                           <h2 id="home-recent-title">最近测评记录</h2>
-                          <p className="home-card-sub">按创建时间从新到旧展示最近 {summary.recentAttempts.length} 条</p>
+                          <p className="home-card-sub">按创建时间从新到旧展示最近{summary.recentAttempts.length}条</p>
                         </div>
                         <button type="button" className="sp-btn-ghost" onClick={onOpenHistory}>
                           查看全部 →
@@ -823,7 +825,7 @@ export default function PersonalHomePage({
                             <div className="home-recent-right">
                               <span className="home-recent-score">
                                 {item.status === 'submitted'
-                                  ? item.score === null ? '不可用' : `${scoreText(item.score)} 分`
+                                  ? item.score === null ? '不可用' : `${scoreText(item.score)}分`
                                   : '进行中'}
                               </span>
                               {item.status === 'in_progress' && (

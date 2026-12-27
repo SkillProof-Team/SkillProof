@@ -32,8 +32,8 @@ test.describe('桌面端个人首页与全站导航回归', () => {
       await expect(page.getByRole('heading', { name: '选择目标岗位，生成你的第一份六维能力画像' })).toBeVisible()
       const kpiGrid = page.getByRole('region', { name: '学习数据概览' })
       await expect(kpiGrid).toContainText('暂无')
-      await expect(kpiGrid).toContainText('0 次')
-      await expect(kpiGrid).toContainText('0 题')
+      await expect(kpiGrid).toContainText('0次')
+      await expect(kpiGrid).toContainText('0题')
       await expect(kpiGrid).toContainText('暂无错题')
 
       // 2. 进入岗位选择页：校验顶部导航高亮与后端岗位长知识点列表折叠/展开交互
@@ -56,7 +56,7 @@ test.describe('桌面端个人首页与全站导航回归', () => {
 
       // 3. 选前端开发开始测评，答 1 题落库后通过统一导航返回首页，校验“测评进行中”状态与进度条
       await openJobsAndSelectRole(page, '前端开发')
-      await page.getByRole('button', { name: '开始 / 继续测评' }).click()
+      await page.getByRole('button', { name: '开始/继续测评' }).click()
       await expect(page).toHaveURL(/\/attempts\/[^/]+$/)
       const attemptId = decodeURIComponent(/\/attempts\/([^/]+)$/.exec(page.url())![1])
 
@@ -77,7 +77,7 @@ test.describe('桌面端个人首页与全站导航回归', () => {
       await expect(page.getByRole('heading', { name: '继续「前端开发」能力测评' })).toBeVisible()
       const pendingProgress = page.getByRole('progressbar', { name: '进行中测评答题进度' })
       await expect(pendingProgress).toHaveAttribute('aria-valuenow', '1')
-      await expect(page.getByText('当前进度：已答 1 / 18 题')).toBeVisible()
+      await expect(page.getByText('当前进度：已答1/18题')).toBeVisible()
       await expect(page.getByRole('heading', { name: '最近测评记录' })).toBeVisible()
 
       // 4. 从首页“继续作答”完成第 1 次完整测评，回到首页校验六维画像、待复习错题与首次成绩提示
@@ -87,12 +87,12 @@ test.describe('桌面端个人首页与全站导航回归', () => {
 
       await page.getByRole('button', { name: '返回个人首页' }).click()
       await expect(page).toHaveURL(/\/$/)
-      await expect(kpiGrid).toContainText('1 次')
+      await expect(kpiGrid).toContainText('1次')
       await expect(page.getByRole('heading', { name: '最近一次六维得分' })).toBeVisible()
       await expect(page.locator('section.home-profile svg[role="img"]')).toBeVisible()
       await expect(page.getByRole('heading', { name: '同岗位成绩变化' })).toBeVisible()
       await expect(page.getByText('该岗位首次成绩')).toBeVisible()
-      await expect(page.getByText(/当前「前端开发」仅有 1 次已提交测评/)).toBeVisible()
+      await expect(page.getByText(/当前「前端开发」仅有1次已提交测评/)).toBeVisible()
       await expect(page.getByRole('heading', { name: '待复习错题', exact: true })).toBeVisible()
       await expect(page.getByText('建议下一步 · 复习错题')).toBeVisible()
       expect(await page.locator('.home-wrong-item').count()).toBeGreaterThan(0)
@@ -116,7 +116,7 @@ test.describe('桌面端个人首页与全站导航回归', () => {
 
       await topNav.getByRole('button', { name: '个人首页' }).click()
       await expect(page).toHaveURL(/\/$/)
-      await expect(kpiGrid).toContainText('2 次')
+      await expect(kpiGrid).toContainText('2次')
 
       const trendCard = page.locator('section.home-trend-card')
       await expect(trendCard).toContainText('上一次同版本成绩')

@@ -46,7 +46,7 @@ test.describe('桌面端不确定标记与复盘分类回归', () => {
       await page.getByRole('button', { name: '标记不确定', exact: true }).click()
       expect((await saveMultiMark).status()).toBe(200)
       await expect(page.getByRole('button', { name: '取消标记' })).toHaveAttribute('aria-pressed', 'true')
-      await expect(nav.getByRole('button', { name: new RegExp(`^第 ${multiNumber} 题，.*标记不确定`) })).toBeVisible()
+      await expect(nav.getByRole('button', { name: new RegExp(`^第${multiNumber}题，.*标记不确定`) })).toBeVisible()
 
       await goToQuestion(page, singleNumber)
       const saveSingleMark = waitForSave(page)
@@ -64,7 +64,7 @@ test.describe('桌面端不确定标记与复盘分类回归', () => {
       await page.getByRole('button', { name: '取消标记' }).click()
       expect((await saveThirdUnmark).status()).toBe(200)
       await expect(page.getByRole('button', { name: '标记不确定', exact: true })).toHaveAttribute('aria-pressed', 'false')
-      await expect(nav.getByRole('button', { name: new RegExp(`^第 ${thirdNumber} 题，.*标记不确定`) })).toHaveCount(0)
+      await expect(nav.getByRole('button', { name: new RegExp(`^第${thirdNumber}题，.*标记不确定`) })).toHaveCount(0)
 
       // 确认不再依赖 sessionStorage 保存标记
       const legacyMarkKeys = await page.evaluate(() =>
@@ -75,9 +75,9 @@ test.describe('桌面端不确定标记与复盘分类回归', () => {
       // 刷新页面验证标记完整恢复
       await page.reload()
       await expect(page.getByRole('heading', { name: '能力测评' })).toBeVisible()
-      await expect(nav.getByRole('button', { name: new RegExp(`^第 ${multiNumber} 题，.*标记不确定`) })).toBeVisible()
-      await expect(nav.getByRole('button', { name: new RegExp(`^第 ${singleNumber} 题，.*标记不确定`) })).toBeVisible()
-      await expect(nav.getByRole('button', { name: new RegExp(`^第 ${thirdNumber} 题，.*标记不确定`) })).toHaveCount(0)
+      await expect(nav.getByRole('button', { name: new RegExp(`^第${multiNumber}题，.*标记不确定`) })).toBeVisible()
+      await expect(nav.getByRole('button', { name: new RegExp(`^第${singleNumber}题，.*标记不确定`) })).toBeVisible()
+      await expect(nav.getByRole('button', { name: new RegExp(`^第${thirdNumber}题，.*标记不确定`) })).toHaveCount(0)
 
       // 新建独立浏览器上下文模拟跨设备重新登录，验证跨设备恢复与并发冲突不静默覆盖
       deviceTwoContext = await browser.newContext({
@@ -93,16 +93,16 @@ test.describe('桌面端不确定标记与复盘分类回归', () => {
       await expect(deviceTwo).toHaveURL(new RegExp(`/attempts/${attemptId}$`))
 
       const navTwo = deviceTwo.getByRole('navigation', { name: '题号导航' })
-      await expect(navTwo.getByRole('button', { name: new RegExp(`^第 ${multiNumber} 题，.*标记不确定`) })).toBeVisible()
-      await expect(navTwo.getByRole('button', { name: new RegExp(`^第 ${singleNumber} 题，.*标记不确定`) })).toBeVisible()
-      await expect(navTwo.getByRole('button', { name: new RegExp(`^第 ${thirdNumber} 题，.*标记不确定`) })).toHaveCount(0)
+      await expect(navTwo.getByRole('button', { name: new RegExp(`^第${multiNumber}题，.*标记不确定`) })).toBeVisible()
+      await expect(navTwo.getByRole('button', { name: new RegExp(`^第${singleNumber}题，.*标记不确定`) })).toBeVisible()
+      await expect(navTwo.getByRole('button', { name: new RegExp(`^第${thirdNumber}题，.*标记不确定`) })).toHaveCount(0)
 
       // 设备 B 为第三题添加不确定标记并落库（服务端版本号推进）
       await goToQuestion(deviceTwo, thirdNumber)
       const deviceTwoSave = waitForSave(deviceTwo)
       await deviceTwo.getByRole('button', { name: '标记不确定', exact: true }).click()
       expect((await deviceTwoSave).status()).toBe(200)
-      await expect(navTwo.getByRole('button', { name: new RegExp(`^第 ${thirdNumber} 题，.*标记不确定`) })).toBeVisible()
+      await expect(navTwo.getByRole('button', { name: new RegExp(`^第${thirdNumber}题，.*标记不确定`) })).toBeVisible()
 
       // 设备 A 持有旧版本取消 singleNumber 标记 -> 触发 409 -> 自动合并设备 B 标记且保留本页取消操作
       await goToQuestion(page, singleNumber)
@@ -112,7 +112,7 @@ test.describe('桌面端不确定标记与复盘分类回归', () => {
 
       await expect(page.getByRole('alert')).toContainText('检测到其他端已更新部分题目')
       await expect(page.getByRole('button', { name: '标记不确定', exact: true })).toHaveAttribute('aria-pressed', 'false')
-      await expect(nav.getByRole('button', { name: new RegExp(`^第 ${thirdNumber} 题，.*标记不确定`) })).toBeVisible()
+      await expect(nav.getByRole('button', { name: new RegExp(`^第${thirdNumber}题，.*标记不确定`) })).toBeVisible()
 
       // 点击“保存本页修改”提交合并后的标记，并在设备 B 刷新验证最终结果一致
       const retryMergedSave = waitForSave(page)
@@ -123,9 +123,9 @@ test.describe('桌面端不确定标记与复盘分类回归', () => {
 
       await deviceTwo.reload()
       await expect(deviceTwo.getByRole('heading', { name: '能力测评' })).toBeVisible()
-      await expect(navTwo.getByRole('button', { name: new RegExp(`^第 ${multiNumber} 题，.*标记不确定`) })).toBeVisible()
-      await expect(navTwo.getByRole('button', { name: new RegExp(`^第 ${thirdNumber} 题，.*标记不确定`) })).toBeVisible()
-      await expect(navTwo.getByRole('button', { name: new RegExp(`^第 ${singleNumber} 题，.*标记不确定`) })).toHaveCount(0)
+      await expect(navTwo.getByRole('button', { name: new RegExp(`^第${multiNumber}题，.*标记不确定`) })).toBeVisible()
+      await expect(navTwo.getByRole('button', { name: new RegExp(`^第${thirdNumber}题，.*标记不确定`) })).toBeVisible()
+      await expect(navTwo.getByRole('button', { name: new RegExp(`^第${singleNumber}题，.*标记不确定`) })).toHaveCount(0)
 
       await deviceTwoContext.close()
       deviceTwoContext = null
@@ -137,10 +137,10 @@ test.describe('桌面端不确定标记与复盘分类回归', () => {
       // 展开作答复盘并验证分类汇总与全部 6 项筛选按钮
       await page.getByRole('button', { name: '查看本次作答' }).click()
       const reviewSection = page.locator('section.attempt-review')
-      await expect(reviewSection.getByRole('status')).toContainText('共 18 道题')
+      await expect(reviewSection.getByRole('status')).toContainText('共18道题')
 
       const summaryText = await reviewSection.locator('.attempt-review__summary').innerText()
-      const countsMatch = /复盘分类：不确定但答对 (\d+) 题 · 不确定且答错 (\d+) 题 · 普通错题 (\d+) 题/.exec(summaryText)
+      const countsMatch = /复盘分类：不确定但答对(\d+)题 · 不确定且答错(\d+)题 · 普通错题(\d+)题/.exec(summaryText)
       expect(countsMatch).not.toBeNull()
       const uncertainCorrectCount = Number(countsMatch![1])
       const uncertainWrongCount = Number(countsMatch![2])
@@ -156,31 +156,31 @@ test.describe('桌面端不确定标记与复盘分类回归', () => {
       const uncertainBtn = filterGroup.getByRole('button', { name: '不确定题', exact: true })
       await uncertainBtn.click()
       await expect(uncertainBtn).toHaveAttribute('aria-pressed', 'true')
-      await expect(reviewSection.getByRole('status')).toContainText('共 2 道题')
+      await expect(reviewSection.getByRole('status')).toContainText('共2道题')
       await expect(reviewList.locator('> li')).toHaveCount(2)
       const uncertainText = await reviewList.innerText()
-      expect(uncertainText).toContain(`第 ${multiNumber} 题`)
-      expect(uncertainText).toContain(`第 ${thirdNumber} 题`)
-      expect(uncertainText).not.toContain(`第 ${singleNumber} 题`)
+      expect(uncertainText).toContain(`第${multiNumber}题`)
+      expect(uncertainText).toContain(`第${thirdNumber}题`)
+      expect(uncertainText).not.toContain(`第${singleNumber}题`)
 
       // 筛选“不确定且答错”
       const uncertainWrongBtn = filterGroup.getByRole('button', { name: '不确定且答错', exact: true })
       await uncertainWrongBtn.click()
       await expect(uncertainWrongBtn).toHaveAttribute('aria-pressed', 'true')
-      await expect(reviewSection.getByRole('status')).toContainText(`共 ${uncertainWrongCount} 道题`)
+      await expect(reviewSection.getByRole('status')).toContainText(`共${uncertainWrongCount}道题`)
       const uncertainWrongCards = reviewList.locator('article.attempt-review__card')
       await expect(uncertainWrongCards).toHaveCount(uncertainWrongCount)
       for (let i = 0; i < uncertainWrongCount; i += 1) {
         await expect(uncertainWrongCards.nth(i)).toHaveAttribute('data-review-category', 'uncertain_wrong')
         await expect(uncertainWrongCards.nth(i)).toContainText('★ 不确定且答错')
       }
-      await expect(reviewList).toContainText(`第 ${multiNumber} 题`)
+      await expect(reviewList).toContainText(`第${multiNumber}题`)
 
       // 筛选“不确定但答对”
       const uncertainCorrectBtn = filterGroup.getByRole('button', { name: '不确定但答对', exact: true })
       await uncertainCorrectBtn.click()
       await expect(uncertainCorrectBtn).toHaveAttribute('aria-pressed', 'true')
-      await expect(reviewSection.getByRole('status')).toContainText(`共 ${uncertainCorrectCount} 道题`)
+      await expect(reviewSection.getByRole('status')).toContainText(`共${uncertainCorrectCount}道题`)
       if (uncertainCorrectCount > 0) {
         const cards = reviewList.locator('article.attempt-review__card')
         await expect(cards).toHaveCount(uncertainCorrectCount)
@@ -196,7 +196,7 @@ test.describe('桌面端不确定标记与复盘分类回归', () => {
       const plainWrongBtn = filterGroup.getByRole('button', { name: '普通错题', exact: true })
       await plainWrongBtn.click()
       await expect(plainWrongBtn).toHaveAttribute('aria-pressed', 'true')
-      await expect(reviewSection.getByRole('status')).toContainText(`共 ${plainWrongCount} 道题`)
+      await expect(reviewSection.getByRole('status')).toContainText(`共${plainWrongCount}道题`)
       if (plainWrongCount > 0) {
         const cards = reviewList.locator('article.attempt-review__card')
         await expect(cards).toHaveCount(plainWrongCount)
@@ -212,7 +212,7 @@ test.describe('桌面端不确定标记与复盘分类回归', () => {
       const wrongBtn = filterGroup.getByRole('button', { name: '只看错题', exact: true })
       await wrongBtn.click()
       await expect(wrongBtn).toHaveAttribute('aria-pressed', 'true')
-      await expect(reviewSection.getByRole('status')).toContainText(`共 ${uncertainWrongCount + plainWrongCount} 道题`)
+      await expect(reviewSection.getByRole('status')).toContainText(`共${uncertainWrongCount + plainWrongCount}道题`)
 
       // 复测开启新测评实例时标记应清空隔离，且原历史报告标记保持冻结不变
       await page.getByRole('button', { name: '查看历史测评记录' }).click()
@@ -226,7 +226,7 @@ test.describe('桌面端不确定标记与复盘分类回归', () => {
       await expect(page.getByRole('heading', { name: '测试开发 · 能力画像' })).toBeVisible()
       await page.getByRole('button', { name: '查看本次作答' }).click()
       await reviewSection.getByRole('group', { name: '题目筛选' }).getByRole('button', { name: '不确定题', exact: true }).click()
-      await expect(reviewSection.getByRole('status')).toContainText('共 2 道题')
+      await expect(reviewSection.getByRole('status')).toContainText('共2道题')
     } catch (error) {
       failed = true
       throw error
