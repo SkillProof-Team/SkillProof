@@ -138,6 +138,12 @@ export function HistoryPage({ onBack, onOpenReport, onOpenAttempt, onRetest, top
     ? comparison.comparison.limitations.filter((limitation) => limitation !== 'reusedQuestions')
     : []
 
+  function changeFilters(role: string, status: StatusFilter) {
+    setRoleFilter(role)
+    setStatusFilter(status)
+    setSelectedIds([])
+  }
+
   const toggleSelect = (item: HistoryItem) => {
     if (!canCompare(item)) return
     setSelectedIds((previous) => {
@@ -184,7 +190,7 @@ export function HistoryPage({ onBack, onOpenReport, onOpenAttempt, onRetest, top
           <section className="history-filters" aria-label="筛选历史记录">
             <label className="history-field">
               <span className="history-field__label">岗位</span>
-              <select value={roleFilter} onChange={(event) => setRoleFilter(event.target.value)}>
+              <select value={roleFilter} onChange={(event) => changeFilters(event.target.value, statusFilter)}>
                 <option value="all">全部岗位</option>
                 {roleOptions.map((option) => (
                   <option key={option.roleId} value={option.roleId}>{option.roleName}</option>
@@ -195,7 +201,7 @@ export function HistoryPage({ onBack, onOpenReport, onOpenAttempt, onRetest, top
               <span className="history-field__label">状态</span>
               <select
                 value={statusFilter}
-                onChange={(event) => setStatusFilter(event.target.value as StatusFilter)}
+                onChange={(event) => changeFilters(roleFilter, event.target.value as StatusFilter)}
               >
                 <option value="all">全部状态</option>
                 <option value="submitted">已提交</option>
@@ -215,10 +221,7 @@ export function HistoryPage({ onBack, onOpenReport, onOpenAttempt, onRetest, top
                 <button
                   type="button"
                   className="history-button history-button--ghost"
-                  onClick={() => {
-                    setRoleFilter('all')
-                    setStatusFilter('all')
-                  }}
+                  onClick={() => changeFilters('all', 'all')}
                 >
                   清除筛选
                 </button>

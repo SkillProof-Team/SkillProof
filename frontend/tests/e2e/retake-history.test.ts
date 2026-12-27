@@ -62,9 +62,26 @@ test.describe('桌面端同岗位复测与历史对比回归', () => {
         await expect(compareTable.getByRole('rowheader', { name: dim })).toBeVisible()
       }
 
+      await page.getByRole('combobox', { name: '状态' }).selectOption('in_progress')
+      await expect(page.getByText('当前筛选条件下没有记录')).toBeVisible()
+      await expect(compareTable).toBeHidden()
+      await page.getByRole('button', { name: '清除筛选' }).click()
+      await expect(compareCheckboxes.first()).not.toBeChecked()
+      await compareCheckboxes.first().check()
+      await compareCheckboxes.last().check()
+      await expect(compareTable).toBeVisible()
+
       // 清空对比选择后恢复初始引导文案
       await compareSection.getByRole('button', { name: '清空选择' }).click()
       await expect(compareSection.getByText(/勾选两条.*同岗位、已提交.*的记录/)).toBeVisible()
+
+      await page.setViewportSize({ width: 320, height: 640 })
+      await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight))
+      expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(0)
+      await page.getByRole('button', { name: '查看结果' }).last().click()
+      await expect(page.getByRole('heading', { name: '前端开发 · 能力画像' })).toBeInViewport()
+      expect(await page.evaluate(() => window.scrollY)).toBe(0)
+      await expect(page.getByRole('region', { name: '总分概览' })).toBeInViewport()
     } catch (error) {
       failed = true
       throw error

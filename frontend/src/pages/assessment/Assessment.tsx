@@ -1,4 +1,4 @@
-import { useEffect, useEffectEvent, useRef, useState } from 'react'
+import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from 'react'
 import { ApiError, getAttempt, saveAnswers, submitAttempt } from '../../api'
 import {
   acceptAllRemoteConflicts,
@@ -97,7 +97,9 @@ function Assessment(props: AssessmentProps) {
 }
 
 function AssessmentContent({ attemptId, onResult, onBack, registerNavigationGuard }: AssessmentProps) {
-  const [current, setCurrent] = useState(0)
+  const [current, setCurrent] = useState<{ position: number; scrollTo?: 'question' | 'prompt' }>({ position: 0 })
+  const topbar = useRef<HTMLElement>(null)
+  const questionPanel = useRef<HTMLElement>(null)
   const [localEdits, setLocalEdits] = useState<Answers>({})
   const [attempt, setAttempt] = useState<Attempt | null>(null)
   const [loading, setLoading] = useState(true)
@@ -131,7 +133,7 @@ function AssessmentContent({ attemptId, onResult, onBack, registerNavigationGuar
   const questions = attempt?.questions ?? []
   const answers = attempt ? mergeDisplayAnswers(questions, attempt.answers, localEdits) : {}
   const total = questions.length
-  const index = Math.max(0, Math.min(current, total - 1))
+  const index = Math.max(0, Math.min(current.position, total - 1))
   const question = questions[index]
   const selected = question ? answers[question.id] ?? [] : []
   const answered = questions.filter((item) => (answers[item.id]?.length ?? 0) > 0).length
@@ -160,7 +162,7 @@ function AssessmentContent({ attemptId, onResult, onBack, registerNavigationGuar
       setShowMissingPrompt(false)
       setSaveUnconfirmed(false)
       setFailedSave(null)
-      setCurrent(resumeIndex(data))
+      setCurrent({ position: resumeIndex(data) })
     }).catch((err: unknown) => {
       if (!controller.signal.aborted) {
         setError(err instanceof Error ? err.message : '加载测评失败，请重试')
@@ -236,6 +238,21 @@ function AssessmentContent({ attemptId, onResult, onBack, registerNavigationGuar
     const nextChoice = applyLocalChoice(question, selected, optionId)
     applyAnswerChange(question.id, nextChoice)
   }
+
+  function jumpToQuestion(position: number) {
+    setCurrent({ position, scrollTo: 'question' })
+  }
+
+  // 题号重复点击也需要定位。等新题渲染后再测量，避开换行的吸顶栏及上方的冲突提示。
+  useLayoutEffect(() => {
+    if (window.innerWidth > 860 || !current.scrollTo) return
+    if (current.scrollTo === 'prompt') {
+      window.scrollTo({ top: 0 })
+    } else if (questionPanel.current && topbar.current) {
+      const offset = questionPanel.current.getBoundingClientRect().top - topbar.current.getBoundingClientRect().bottom
+      window.scrollTo({ top: window.scrollY + offset })
+    }
+  }, [current])
 
   function clearCurrentQuestion() {
     if (!question || locked) return
@@ -371,7 +388,7 @@ function AssessmentContent({ attemptId, onResult, onBack, registerNavigationGuar
   async function submit(confirmedAfterConflict = false) {
     if (!attempt || !question || submitted || pending.current) return
     if (hasSameQuestionConflict && conflict) {
-      setCurrent(conflict.conflicting[0].number - 1)
+      setCurrent({ position: conflict.conflicting[0].number - 1, scrollTo: 'prompt' })
       setError(`第 ${conflict.conflicting[0].number} 题存在多端作答冲突，请先处理冲突后再提交测评`)
       return
     }
@@ -384,7 +401,7 @@ function AssessmentContent({ attemptId, onResult, onBack, registerNavigationGuar
       return
     }
     if (missingNumbers.length > 0) {
-      setCurrent(missingNumbers[0] - 1)
+      setCurrent({ position: missingNumbers[0] - 1, scrollTo: 'prompt' })
       setShowMissingPrompt(true)
       setError('')
       return
@@ -503,7 +520,7 @@ function AssessmentContent({ attemptId, onResult, onBack, registerNavigationGuar
 
   return (
     <div className="assessment">
-      <header className="assessment-topbar">
+      <header className="assessment-topbar" ref={topbar}>
         <div className="assessment-topbar-inner">
           <div className="assessment-topbar-left">
             <button type="button" className="assessment-back-btn" disabled={busy} onClick={onBack}>
@@ -583,7 +600,7 @@ function AssessmentContent({ attemptId, onResult, onBack, registerNavigationGuar
                         type="button"
                         key={item.questionId}
                         className="assessment-jump-chip"
-                        onClick={() => setCurrent(item.number - 1)}
+                        onClick={() => jumpToQuestion(item.number - 1)}
                       >
                         第 {item.number} 题
                       </button>
@@ -602,7 +619,7 @@ function AssessmentContent({ attemptId, onResult, onBack, registerNavigationGuar
                           <button
                             type="button"
                             className="assessment-jump-chip is-conflict"
-                            onClick={() => setCurrent(item.number - 1)}
+                            onClick={() => jumpToQuestion(item.number - 1)}
                           >
                             第 {item.number} 题
                           </button>
@@ -702,7 +719,7 @@ function AssessmentContent({ attemptId, onResult, onBack, registerNavigationGuar
                     type="button"
                     key={num}
                     className="assessment-jump-chip"
-                    onClick={() => setCurrent(num - 1)}
+                    onClick={() => jumpToQuestion(num - 1)}
                   >
                     第 {num} 题
                   </button>
@@ -732,7 +749,7 @@ function AssessmentContent({ attemptId, onResult, onBack, registerNavigationGuar
             </section>
           ) : (
             <div className="assessment-layout">
-              <section className="assessment-panel assessment-question" aria-label="当前题目">
+              <section ref={questionPanel} className="assessment-panel assessment-question" aria-label="当前题目">
                 <div className="assessment-question-head">
                   <div className="assessment-meta">
                     <span className="assessment-question-index">
@@ -799,7 +816,7 @@ function AssessmentContent({ attemptId, onResult, onBack, registerNavigationGuar
                     type="button"
                     className="assessment-btn-nav"
                     disabled={loading || !question || index === 0}
-                    onClick={() => setCurrent(index - 1)}
+                    onClick={() => jumpToQuestion(index - 1)}
                   >
                     上一题
                   </button>
@@ -807,7 +824,7 @@ function AssessmentContent({ attemptId, onResult, onBack, registerNavigationGuar
                     type="button"
                     className="assessment-btn-nav"
                     disabled={loading || !question || index === total - 1}
-                    onClick={() => setCurrent(index + 1)}
+                    onClick={() => jumpToQuestion(index + 1)}
                   >
                     下一题
                   </button>
@@ -853,7 +870,7 @@ function AssessmentContent({ attemptId, onResult, onBack, registerNavigationGuar
                           className={className}
                           aria-label={`第 ${position + 1} 题，${done ? '已作答' : '未作答'}${flagged ? '，标记不确定' : ''}${hasConflict ? '，存在冲突' : ''}`}
                           aria-current={position === index ? 'step' : undefined}
-                          onClick={() => setCurrent(position)}
+                          onClick={() => jumpToQuestion(position)}
                         >
                           {position + 1}
                           {flagged && <span className="assessment-star" aria-hidden="true">★</span>}

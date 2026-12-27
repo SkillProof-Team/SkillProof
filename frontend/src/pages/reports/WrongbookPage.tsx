@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import TopNav, { type SharedTopNavConfig } from '../../components/TopNav'
 import {
@@ -12,28 +12,61 @@ const STATUS_LABELS: Record<WrongStatus, string> = { review: '待复习', master
 const dateText = (value: string) => new Date(value).toLocaleString('zh-CN', { hour12: false })
 const messageOf = (error: unknown) => error instanceof Error ? error.message : '操作失败，请稍后重试'
 
-export function WrongbookPage({ onBack, onOpenReport, topNav }: {
+export function WrongbookPage({
+  onBack, onOpenReport, topNav, initialQuestionId = null, initialQuery = INITIAL_QUERY, onSelectionChange,
+}: {
   onBack: () => void; onOpenReport: (id: string) => void; topNav?: SharedTopNavConfig
+  initialQuestionId?: string | null
+  initialQuery?: WrongQuery
+  onSelectionChange?: (id: string | null, query: WrongQuery) => void
 }) {
-  const [query, setQuery] = useState(INITIAL_QUERY)
+  const [query, setQuery] = useState(initialQuery)
   const [data, setData] = useState<WrongList | null>(null)
-  const [loading, setLoading] = useState(true)
+  const [listState, setListState] = useState<'loading' | 'refreshing' | 'ready'>('loading')
+  const loading = listState === 'loading' || (listState === 'refreshing' && data?.offset !== query.offset)
+  const listBusy = listState !== 'ready'
   const [error, setError] = useState('')
   const [revision, setRevision] = useState(0)
-  const [selectedId, setSelectedId] = useState<string | null>(null)
+  const [selectedId, setSelectedId] = useState(initialQuestionId)
   const [detail, setDetail] = useState<WrongDetail | null>(null)
-  const [detailLoading, setDetailLoading] = useState(false)
+  const [detailLoading, setDetailLoading] = useState(Boolean(initialQuestionId))
   const [detailError, setDetailError] = useState('')
   const [detailRevision, setDetailRevision] = useState(0)
+  const detailPanel = useRef<HTMLElement>(null)
+
+  useLayoutEffect(() => {
+    onSelectionChange?.(selectedId, query)
+  }, [onSelectionChange, selectedId, query])
+
+  // 从首页下方进入列表时，不沿用首页的滚动位置。
+  useLayoutEffect(() => {
+    document.documentElement.scrollTop = 0
+  }, [])
+
+  useLayoutEffect(() => {
+    const panel = detailPanel.current
+    if (!panel || !selectedId || detailLoading) return
+    panel.scrollTop = 0
+    // 手机上的详情可能比整个屏幕还长，必须对齐开头才能看到题干。
+    panel.scrollIntoView?.({ block: window.innerWidth <= 760 ? 'start' : 'nearest' })
+  }, [selectedId, detailLoading])
 
   useEffect(() => {
     const controller = new AbortController()
     fetchWrongQuestions(query, controller.signal).then((result) => {
-      if (!controller.signal.aborted) setData(result)
+      if (controller.signal.aborted) return
+      // 恢复详情时，其他标签页可能已经移走了末页最后一道题。
+      if (query.offset > 0 && query.offset >= result.total) {
+        setListState('loading')
+        setQuery({ ...query, offset: 0 })
+        return
+      }
+      setData(result)
+      setListState('ready')
     }).catch((reason: unknown) => {
-      if (!controller.signal.aborted) setError(messageOf(reason))
-    }).finally(() => {
-      if (!controller.signal.aborted) setLoading(false)
+      if (controller.signal.aborted) return
+      setError(messageOf(reason))
+      setListState('ready')
     })
     return () => controller.abort()
   }, [query, revision])
@@ -52,7 +85,7 @@ export function WrongbookPage({ onBack, onOpenReport, topNav }: {
   }, [selectedId, detailRevision])
 
   function changeQuery(patch: Partial<WrongQuery>) {
-    setLoading(true)
+    setListState('loading')
     setError('')
     setSelectedId(null)
     setDetailLoading(false)
@@ -71,8 +104,9 @@ export function WrongbookPage({ onBack, onOpenReport, topNav }: {
   }
 
   function refreshList() {
+    // 同页刷新时保留列表和滚动位置，等新总数返回后再允许翻页。
+    setListState((current) => current === 'loading' || !data || error ? 'loading' : 'refreshing')
     setError('')
-    setLoading(true)
     setRevision((value) => value + 1)
   }
 
@@ -114,8 +148,8 @@ export function WrongbookPage({ onBack, onOpenReport, topNav }: {
       </div>
       {error && <div className="wb-notice" role="alert"><p>{error}</p><button type="button" onClick={refreshList}>重新加载</button></div>}
       <div className="wb-workspace">
-        <section className="wb-index" aria-label="错题列表" aria-busy={loading}>
-          {!error && <p className="wb-list-count" role="status">{loading ? '正在加载错题…' : `共${data?.total ?? 0}条`}</p>}
+        <section className="wb-index" aria-label="错题列表" aria-busy={listBusy}>
+          {!error && <p className="wb-list-count" role="status">{listBusy ? '正在加载错题…' : `共${data?.total ?? 0}条`}</p>}
           {!loading && !error && data?.items.length === 0 && <div className="wb-empty">
             <h2>{data.counts.all === 0 ? '还没有收集到错题' : '当前筛选下没有错题'}</h2>
             <p>{data.counts.all === 0 ? '提交测评后，错题会自动收录' : '试试切换状态或清除筛选'}</p>
@@ -129,13 +163,13 @@ export function WrongbookPage({ onBack, onOpenReport, topNav }: {
             </button>
           </li>)}</ul>
           {!loading && !error && data && data.total > data.limit && <nav className="wb-pagination" aria-label="错题分页">
-            <button type="button" disabled={loading || query.offset === 0} onClick={() => changeQuery({ offset: Math.max(0, query.offset - data.limit) })}>上一页</button>
+            <button type="button" disabled={listBusy || query.offset === 0} onClick={() => changeQuery({ offset: Math.max(0, query.offset - data.limit) })}>上一页</button>
             <span>{Math.floor(query.offset / data.limit) + 1} / {Math.ceil(data.total / data.limit)}</span>
-            <button type="button" disabled={loading || query.offset + data.limit >= data.total} onClick={() => changeQuery({ offset: query.offset + data.limit })}>下一页</button>
+            <button type="button" disabled={listBusy || query.offset + data.limit >= data.total} onClick={() => changeQuery({ offset: query.offset + data.limit })}>下一页</button>
           </nav>}
         </section>
-        {selectedId && <button type="button" className="wb-link wb-mobile-back" onClick={() => { setSelectedId(null); setDetail(null) }}>← 返回列表</button>}
-        <section className="wb-detail" hidden={!selectedId && (loading || !!error || !data?.items.length)} aria-label="错题详情" aria-busy={detailLoading}>
+        {selectedId && <button type="button" className="wb-link wb-mobile-back" onClick={() => { setSelectedId(null); setDetail(null); setDetailLoading(false) }}>← 返回列表</button>}
+        <section ref={detailPanel} className="wb-detail" hidden={!selectedId && (loading || !!error || !data?.items.length)} aria-label="错题详情" aria-busy={detailLoading}>
           {!selectedId && !!data?.items.length && <div className="wb-empty"><h2>选择一道错题</h2></div>}
           {selectedId && detailLoading && <p role="status">正在加载题目…</p>}
           {selectedId && detailError && <div role="alert"><p>{detailError}</p><button type="button" onClick={() => selectedId && selectQuestion(selectedId)}>重试</button></div>}

@@ -113,6 +113,38 @@ describe('Assessment page', () => {
     expect(screen.getByRole('button', { name: '第 2 题，未作答' })).toBeTruthy()
   })
 
+  test('brings the question and missing-answer prompt back into view on narrow screens', async () => {
+    const scrollTo = vi.fn()
+    vi.stubGlobal('innerWidth', 390)
+    vi.stubGlobal('scrollTo', scrollTo)
+    const fetchMock = stubFetch().mockResolvedValueOnce(Response.json(baseAttempt))
+    render(<Assessment attemptId={baseAttempt.id} onResult={vi.fn()} onBack={vi.fn()} registerNavigationGuard={vi.fn()} />)
+
+    const second = await screen.findByRole('button', { name: '第 2 题，未作答' })
+    const panel = screen.getByRole('region', { name: '当前题目' })
+    vi.spyOn(panel, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 700, 288, 400))
+    vi.spyOn(screen.getByRole('banner'), 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, 320, 96))
+    expect(scrollTo).not.toHaveBeenCalled()
+    fireEvent.click(second)
+    expect(screen.getByText(baseAttempt.questions[1].stem)).toBeTruthy()
+    expect(scrollTo).toHaveBeenCalledWith(expect.objectContaining({ top: 604 }))
+
+    const submit = screen.getByRole('button', { name: '提交测评' })
+    fireEvent.click(submit)
+    expect(screen.getByRole('alert').textContent).toContain('请先完成第 1 题')
+    expect(screen.getByText(baseAttempt.questions[0].stem)).toBeTruthy()
+    expect(scrollTo).toHaveBeenLastCalledWith(expect.objectContaining({ top: 0 }))
+    expect(scrollTo).toHaveBeenCalledTimes(2)
+    // The prompt and current question are unchanged on a repeated submit.
+    fireEvent.click(submit)
+    expect(scrollTo).toHaveBeenCalledTimes(3)
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+
+    vi.stubGlobal('innerWidth', 1280)
+    fireEvent.click(second)
+    expect(scrollTo).toHaveBeenCalledTimes(3)
+  })
+
   test('shows save failure state and validates missing answers before submit', async () => {
     const onResult = vi.fn()
     let failSave = true

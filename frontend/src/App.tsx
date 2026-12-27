@@ -12,6 +12,7 @@ import { WrongbookPage } from './pages/reports/WrongbookPage'
 import SiteFooter from './components/SiteFooter'
 import PersonalHomePage from './pages/home/PersonalHomePage'
 import { stripBasePath, withBasePath } from './lib/basePath'
+import type { WrongQuery } from './lib/wrongbookApi'
 import './styles/app-shell.css'
 
 const ATTEMPT_PATH = /^\/attempts\/([^/]+)\/?$/
@@ -139,6 +140,13 @@ function AppRoutes() {
 
   const userId = user?.id
 
+  // 只更新当前历史记录，切题不会增加后退次数。保留答题页离开保护使用的索引。
+  const rememberWrongQuestion = useCallback((id: string | null, query: WrongQuery) => {
+    const state = window.history.state
+    if (!id && !state?.wrongQuestion) return
+    window.history.replaceState({ ...state, wrongQuestion: id ? { userId, id, query } : null }, '')
+  }, [userId])
+
   useEffect(() => {
     if (!userId) return
     let controller: AbortController | undefined
@@ -178,13 +186,14 @@ function AppRoutes() {
     if (window.location.pathname !== pageUrl) window.history.replaceState(window.history.state, '', pageUrl)
   }, [page, isCheckingSession, sessionError])
 
-  function navigate(next: string, replace = false) {
+  function navigate(next: string, options: { replace?: boolean; wrongQuestionId?: string } = {}) {
     if (navigationGuard.current && !navigationGuard.current()) return
-    if (replace) {
+    if (options.replace) {
       window.history.replaceState({ skillproofIndex: historyIndex.current }, '', withBasePath(next))
     } else {
       historyIndex.current += 1
-      window.history.pushState({ skillproofIndex: historyIndex.current }, '', withBasePath(next))
+      const wrongQuestion = options.wrongQuestionId ? { userId, id: options.wrongQuestionId } : null
+      window.history.pushState({ skillproofIndex: historyIndex.current, wrongQuestion }, '', withBasePath(next))
     }
     if (next !== path) cancelAttemptCreation()
     setPath(next)
@@ -334,14 +343,20 @@ function AppRoutes() {
           onOpenReport={(id) => navigate(`/reports/${encodeURIComponent(id)}`)}
           onOpenHistory={() => navigate('/history')}
           onOpenWrongbook={() => navigate('/wrongbook')}
+          onOpenWrongQuestion={(wrongQuestionId) => navigate('/wrongbook', { wrongQuestionId })}
           onRetest={startRetest}
         />
       )
     }
     if (WRONGBOOK_PATH.test(page)) {
+      const saved = window.history.state?.wrongQuestion
+      const selection = saved?.userId === user.id && typeof saved.id === 'string' ? saved : null
       return (
         <WrongbookPage
           key={user.id}
+          initialQuestionId={selection?.id}
+          initialQuery={selection?.query}
+          onSelectionChange={rememberWrongQuestion}
           onBack={() => navigate('/jobs')}
           onOpenReport={(id) => navigate(`/reports/${encodeURIComponent(id)}`)}
           topNav={sharedTopNav}
@@ -363,7 +378,7 @@ function AppRoutes() {
     const attemptMatch = ATTEMPT_PATH.exec(page)
     if (attemptMatch) {
       return <Assessment key={`${user.id}:${attemptMatch[1]}`} attemptId={attemptMatch[1]}
-        onResult={(id) => navigate(`/reports/${encodeURIComponent(id)}`, true)}
+        onResult={(id) => navigate(`/reports/${encodeURIComponent(id)}`, { replace: true })}
         onBack={() => navigate('/jobs')} registerNavigationGuard={registerNavigationGuard} />
     }
     const reportMatch = REPORT_PATH.exec(page)

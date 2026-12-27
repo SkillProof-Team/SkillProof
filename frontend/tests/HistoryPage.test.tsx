@@ -57,6 +57,37 @@ describe('HistoryPage', () => {
     ])
   })
 
+  test('clears the previous comparison and lets users select records for another role', async () => {
+    const { before, after } = comparisonAttempts()
+    const otherRole = { roleId: 'qa', roleName: '测试开发' }
+    renderHistory([after, before, submittedAttempt(otherRole)])
+
+    const role = await screen.findByRole('combobox', { name: '岗位' })
+    fireEvent.change(role, { target: { value: 'backend' } })
+    await selectBothAttempts()
+    fireEvent.change(role, { target: { value: 'qa' } })
+
+    expect(screen.queryByRole('table')).toBeNull()
+    const checkbox = screen.getByRole('checkbox', { name: '加入对比' })
+    fireEvent.click(checkbox)
+    expect(screen.getByRole('checkbox', { checked: true })).toBe(checkbox)
+    fireEvent.change(role, { target: { value: 'all' } })
+    expect(screen.queryByRole('checkbox', { checked: true })).toBeNull()
+  })
+
+  test('drops the comparison when filtering by status, even if the result is empty', async () => {
+    const { before, after } = comparisonAttempts()
+    renderHistory([after, before])
+    await selectBothAttempts()
+
+    fireEvent.change(screen.getByRole('combobox', { name: '状态' }), { target: { value: 'in_progress' } })
+    expect(screen.getByText('当前筛选条件下没有记录')).not.toBeNull()
+    expect(screen.queryByRole('table')).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: '清除筛选' }))
+    expect(screen.queryByRole('checkbox', { checked: true })).toBeNull()
+    await selectBothAttempts()
+  })
+
   test('resumes an in-progress attempt without offering comparison', async () => {
     const attempt = inProgressAttempt()
     const onOpenAttempt = vi.fn<HistoryPageProps['onOpenAttempt']>()
