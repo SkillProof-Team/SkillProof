@@ -35,6 +35,21 @@ it('preserves command arguments and quoted spaces in answer options', () => {
   expect(formatQuestionText("SELECT '第 3 行' FROM users")).toBe("SELECT '第 3 行' FROM users")
 })
 
+it('preserves spaces before localized paths in commands', () => {
+  const command = 'git add 报告.txt 资料/计划.md'
+  expect(formatQuestionText('先执行 ' + command + '，再查看第 2 题。'))
+    .toBe('先执行' + command + '，再查看第2题。')
+})
+
+it('preserves spaces inside escaped string literals', () => {
+  const code = String.raw`print("He said \"版本 1\"")`
+  const singleQuoted = String.raw`print('It\'s 版本 1')`
+  expect(formatQuestionText('在 Python 中执行 ' + code + '，输出什么？'))
+    .toBe('在Python中执行' + code + '，输出什么？')
+  expect(formatQuestionText('执行 ' + singleQuoted + '，输出什么？'))
+    .toBe('执行' + singleQuoted + '，输出什么？')
+})
+
 it('compacts math but leaves executable comparisons, assignments and SQL intact', () => {
   expect(formatQuestionText('数学公式：a + b × 2')).toBe('数学公式：a+b×2')
   expect(formatQuestionText('在JavaScript中，3 < 2 < 1的输出是什么？')).toBe('在JavaScript中，3 < 2 < 1的输出是什么？')

@@ -1,10 +1,11 @@
-import { formatQuestionText, isMathFragment } from '../lib/formatText'
+import { formatQuestionText, hasProgrammingContext, isMathFragment, splitInlineQuestionText } from '../lib/formatText'
 import './question-stem.css'
 
 // 只识别明确的代码特征，不把语言名、版本号等普通英文当成代码。
-function isCode(fragment: string, fields: Set<string>) {
+function isCode(fragment: string, fields: Set<string>, programmingContext: boolean) {
   return fields.has(fragment)
     || /[a-zA-Z_]\w*\(|\w+\[\d+\]|[a-zA-Z_]\w*\s*[!=<>]*=|^(?:git |ls -|def |SELECT |UPDATE |\x60.+\x60)/.test(fragment)
+    || (programmingContext && /\b\w+\s*[<>]=?\s*\w+\b/.test(fragment))
 }
 
 export function QuestionStem({ stem }: { stem: string }) {
@@ -22,12 +23,12 @@ export function QuestionStem({ stem }: { stem: string }) {
       if (alias && aliases.has(alias)) fields.add(table.trim())
     }
   }
-  // 以中文标点和文字为界，保留表达式内部的运算符、空格与引号。
-  const parts = firstLine.split(/([\x20-\x7e]+)/)
+  const programmingContext = hasProgrammingContext(firstLine)
+  const parts = splitInlineQuestionText(firstLine)
   return <>
     {parts.map((part, index) => {
       const fragment = part.trim()
-      if (index % 2 === 0 || !isCode(fragment, fields) || isMathFragment(fragment, firstLine)) return part
+      if (index % 2 === 0 || !isCode(fragment, fields, programmingContext) || isMathFragment(fragment, firstLine)) return part
       const start = part.indexOf(fragment)
       return <span key={index}>{part.slice(0, start)}<code className="stem-inline">{fragment}</code>{part.slice(start + fragment.length)}</span>
     })}

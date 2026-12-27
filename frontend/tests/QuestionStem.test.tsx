@@ -7,6 +7,18 @@ test('separates JavaScript comparisons and preserves their literal text', () => 
   expect([...container.querySelectorAll('code')].map(el => el.textContent)).toEqual(["x = '5'", 'x == 5', 'x === 5'])
 })
 
+test('highlights ordered comparisons in programming questions', () => {
+  const { container } = render(<QuestionStem stem="在 JavaScript 中，3 < 2 < 1 的输出是什么？a > b 何时成立？" />)
+  expect([...container.querySelectorAll('code')].map(el => el.textContent)).toEqual(['3 < 2 < 1', 'a > b'])
+})
+
+test('keeps localized paths and escaped literals inside highlighted code', () => {
+  const command = 'git add 报告.txt'
+  const code = String.raw`print("He said \"版本 1\"")`
+  const { container } = render(<QuestionStem stem={'先执行 ' + command + '，再执行 ' + code + '。'} />)
+  expect([...container.querySelectorAll('code')].map(el => el.textContent)).toEqual([command, code])
+})
+
 test('highlights a table signature and its column references', () => {
   const { container } = render(<QuestionStem stem="表 users(id, active) 中 active 为整数，查询用户的 id。" />)
   expect([...container.querySelectorAll('code')].map(el => el.textContent)).toEqual(['users(id, active)', 'active', 'id'])
